@@ -20,6 +20,7 @@ import ical from 'node-ical';
 const CALENDAR_URL = process.env.CALENDAR_ICS_URL;
 // npm scripts run from the project root
 const OUT_FILE = resolve(process.cwd(), 'data/calendar-events.json');
+const ICS_FILE = resolve(process.cwd(), 'public/calendar/calendar.ics');
 const DAYS_AHEAD = 400;
 
 interface CalendarEvent {
@@ -95,6 +96,9 @@ const main = async () => {
       icsText = await res.text();
     }
     const events = expandEvents(icsText);
+    if (!icsText.includes('BEGIN:VCALENDAR')) throw new Error('Response is not an ICS file');
+    await mkdir(dirname(ICS_FILE), { recursive: true });
+    await writeFile(ICS_FILE, icsText, 'utf8');
     await mkdir(dirname(OUT_FILE), { recursive: true });
     await writeFile(
       OUT_FILE,
