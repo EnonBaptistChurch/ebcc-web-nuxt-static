@@ -1,54 +1,60 @@
 <template>
-  <div>
   <article class="whats-on-container">
     <h1>What's On</h1>
-    <h2>Weekly Meetings</h2>
 
-    <section v-for="group in eventsByDay" :key="group.day" class="day-section">
-      <h3 class="day-title">{{ group.day }}</h3>
+    <div class="whats-on-layout">
+      <div class="meetings-column">
+        <h2>Weekly Meetings</h2>
 
-      <div class="cards-grid">
-        <div v-for="event in group.events" :key="event.id" class="event-card">
-          <div class="card-header">
-            <span class="event-time">{{ event.time }}</span>
+        <section v-for="group in eventsByDay" :key="group.day" class="day-section">
+          <h3 class="day-title">{{ group.day }}</h3>
+
+          <div class="cards-grid">
+            <div v-for="event in group.events" :key="event.id" class="event-card">
+              <div class="card-header">
+                <span class="event-time">{{ event.time }}</span>
+              </div>
+
+              <div class="card-body">
+                <h4 class="event-title">
+                  <NuxtLink v-if="event.url" :to="event.url">{{ event.title }}</NuxtLink>
+                  <span v-else>{{ event.title }}</span>
+                </h4>
+
+                <span v-if="event.note" class="event-note">{{ event.note }}</span>
+
+                <p v-if="event.description" class="event-description">
+                  {{ event.description }}
+                </p>
+              </div>
+
+              <div v-if="event.additionalLinks?.length" class="card-footer">
+                <NuxtLink
+                  v-for="(link, idx) in event.additionalLinks"
+                  :key="idx"
+                  :to="link.url"
+                  class="card-link"
+                >
+                  {{ link.text }}
+                </NuxtLink>
+              </div>
+            </div>
           </div>
-
-          <div class="card-body">
-            <h4 class="event-title">
-              <NuxtLink v-if="event.url" :to="event.url">{{ event.title }}</NuxtLink>
-              <span v-else>{{ event.title }}</span>
-            </h4>
-
-            <span v-if="event.note" class="event-note">{{ event.note }}</span>
-
-            <p v-if="event.description" class="event-description">
-              {{ event.description }}
-            </p>
-          </div>
-
-          <div v-if="event.additionalLinks?.length" class="card-footer">
-            <NuxtLink
-              v-for="(link, idx) in event.additionalLinks"
-              :key="idx"
-              :to="link.url"
-              class="card-link"
-            >
-              {{ link.text }}
-            </NuxtLink>
-          </div>
-        </div>
+        </section>
       </div>
-    </section>
-    <whatsOnTable  style="margin-top: 1rem;"/>
+
+      <aside class="table-column">
+        <whatsOnTable />
+      </aside>
+    </div>
   </article>
-  </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useHead } from 'nuxt/app';
 import { eventCardsData } from '../../data/whats-on';
-import  whatsOnTable  from '../../components/whatsOnTable.vue'
+import whatsOnTable from '../../components/whatsOnTable.vue';
 
 useHead({
   title: "What's On - Enon Baptist Church",
@@ -62,27 +68,33 @@ useHead({
 
 const eventsByDay = computed(() => {
   const groups = new Map<string, typeof eventCardsData>();
-  
+
   for (const event of eventCardsData) {
     if (!groups.has(event.day)) {
       groups.set(event.day, []);
     }
     groups.get(event.day)!.push(event);
   }
-  
+
   return Array.from(groups.entries()).map(([day, events]) => ({ day, events }));
 });
 </script>
 
 <style scoped>
 .whats-on-container {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 1.5rem;
 }
 
+.whats-on-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
 .day-section {
-  margin-top: 2rem;
+  max-width: 85ch;
 }
 
 .day-title {
@@ -186,5 +198,19 @@ const eventsByDay = computed(() => {
 
 .card-link:hover {
   text-decoration: underline;
+}
+
+@media (min-width: 1024px) {
+  .whats-on-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(360px, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .table-column {
+    position: sticky;
+    top: 1.5rem;
+  }
 }
 </style>
