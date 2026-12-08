@@ -1,8 +1,6 @@
 <template>
   <div class="home">
-    <ClientOnly v-if="notices.length > 0">
-      <ScrollingBanner :notices="notices" :speed="70" />
-    </ClientOnly>
+    
 
     <div class="hero">
       <div class="hero__picture">
@@ -74,8 +72,6 @@
 </template>
 
 <script setup lang="ts">
-import { getRunningbannerNotices } from '../data/BannerNotices.ts'
-import ScrollingBanner from '../components/ScrollingBanner.vue'
 import BibleVerseParallaxOverlay from '../components/BibleVerseParallaxOverlay.vue'
 import PromoCards from '../components/widgets/PromoCards.vue'
 import ChurchImage from '../components/ChurchImage.vue'
@@ -84,8 +80,6 @@ import MapWidget from '../components/widgets/MapsWidget.vue'
 import ContactCallout from '../components/contact/ContactCallout.vue'
 import RecentSermons from '../components/sermons/RecentSermons.vue'
 
-// Called once instead of twice per render
-const notices = getRunningbannerNotices()
 
 const services = [
   { name: 'Sunday Morning Worship', time: '11:15 am' },
@@ -119,9 +113,10 @@ useHead({
         '@context': 'https://schema.org',
         '@type': 'Church',
         'name': 'Enon Baptist Church',
-        'description': 'A group of people who meet together to worship God, study the Bible, and share a personal belief in Jesus Christ.',
-        'url': 'https://www.enonbaptistchatham.org.uk',
-        'logo': 'https://www.enonbaptistchatham.org.uk/images/new-logo.ico',
+        'description': 'An Independent Evangelical Reformed Baptist Church in Chatham, Medway, Kent.',
+        'telephone': '+44 7508 779145',
+        'url': 'https://enonbaptistchatham.org.uk',
+        'logo': 'https://enonbaptistchatham.org.uk/images/new-logo.ico',
         'address': {
           '@type': 'PostalAddress',
           'streetAddress': 'Skinner Street',
@@ -146,8 +141,15 @@ useHead({
             'dayOfWeek': 'Sunday',
             'opens': '18:30',
             'closes': '19:30'
+          },
+          {
+            '@type': 'OpeningHoursSpecification',
+            'dayOfWeek': 'Wednesday',
+            'opens': '19:30',
+            'closes': '21:00'
           }
-        ]
+        ],
+        'areaServed': ["Chatham", "Rochester", "Gillingham", "Medway"]
       })
     }
   ]
