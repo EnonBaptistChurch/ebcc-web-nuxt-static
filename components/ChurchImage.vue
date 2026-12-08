@@ -27,9 +27,10 @@
   </section>
 </template>
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
-const snow = ref(true) 
+const now = new Date()
+const snow = computed(() => now.getMonth() === 11 && now.getDate() === 25)
 const snowAmount = ref(600)
 import SnowEffect from '../components/misc/snoweffect.vue'
 </script>
