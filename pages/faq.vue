@@ -2,164 +2,187 @@
 import { ref, computed } from 'vue'
 import Fuse from 'fuse.js'
 import { faqs, type FAQ } from '../data/faqs'
-import CollapsibleComponent from '../components/CollapsibleComponent.vue'
+
+const ALL = 'All'
+const OTHER = 'Other'
+const categoryOf = (faq: FAQ) => faq.category || OTHER
 
 const query = ref('')
-const selectedCategory = ref('All')
+const selected = ref(ALL)
 
-// Fuzzy search setup
-const fuse = new Fuse(faqs, {
-  keys: ['question', 'answer', 'keywords'],
-  threshold: 0.4,
+const fuse = new Fuse(faqs, { keys: ['question', 'answer', 'keywords'], threshold: 0.4 })
+const categories = [ALL, ...new Set(faqs.map(categoryOf))]
+
+const matches = computed(() => {
+  const term = query.value.trim()
+  return term ? fuse.search(term).map(r => r.item) : faqs
 })
 
-const filteredFaqs = computed(() => {
-  let results = query.value.trim() ? fuse.search(query.value.trim()).map(r => r.item) : faqs
-  if (selectedCategory.value !== 'All') {
-    results = results.filter(f => f.category) // ensure category exists
-    results = results.filter(f => f.category === selectedCategory.value)
-  }
-  return results
-})
-
-const categories = computed(() => {
-  const set = new Set(faqs.map(f => f.category).filter(Boolean))
-  return ['All', ...Array.from(set).sort()]
-})
+const visible = computed(() =>
+  selected.value === ALL
+    ? matches.value
+    : matches.value.filter(f => categoryOf(f) === selected.value)
+)
 
 const grouped = computed(() => {
-  const map: Record<string, FAQ[]> = {}
-  for (const f of filteredFaqs.value) {
-    const cat = f.category || 'Uncategorized' // avoid undefined
-    if (!map[cat]) map[cat] = []
-    map[cat].push(f)
-  }
-  return map
+  const groups: Record<string, FAQ[]> = {}
+  for (const faq of visible.value) (groups[categoryOf(faq)] ??= []).push(faq)
+  return groups
 })
+
+const countFor = (cat: string) =>
+  cat === ALL ? matches.value.length : matches.value.filter(f => categoryOf(f) === cat).length
+
+function reset() {
+  query.value = ''
+  selected.value = ALL
+}
 </script>
 
 <template>
-  <div class="container">
+  <div class="faq-page">
     <h1>Church FAQs</h1>
 
-    <!-- Search input -->
-    <input v-model="query" placeholder="Search FAQs..." class="search-input" />
+    <input v-model="query" type="search" class="search" placeholder="Search questions" aria-label="Search questions" />
 
-    <!-- Category buttons -->
-    <div class="categories">
-      <button
-        v-for="cat in categories"
-        :key="cat"
-        @click="selectedCategory = cat"
-        :class="['category-btn', { active: selectedCategory === cat }]"
-      >
-        {{ cat }}
-      </button>
-    </div>
+    <div class="faq-layout">
+      <div class="filters">
+        <button
+          v-for="cat in categories"
+          :key="cat"
+          type="button"
+          :class="['filter', { active: selected === cat }]"
+          :aria-pressed="selected === cat"
+          @click="selected = cat"
+        >
+          {{ cat }} <span class="count">{{ countFor(cat) }}</span>
+        </button>
+      </div>
 
-    <div v-if="filteredFaqs.length === 0" class="no-results">No FAQs match your search.</div>
+      <div class="results">
+        <div v-if="!visible.length" class="empty">
+          <p>No questions match your search.</p>
+          <button type="button" class="filter" @click="reset">Clear search</button>
+        </div>
 
-    <div v-else class="categories-container">
-      <div v-for="(items, cat) in grouped" :key="cat" class="category-group">
-        <h2>{{ cat }} ({{ items.length }})</h2>
-        <ul class="faq-list">
-          <li v-for="faq in items" :key="faq.id" >
-            <collapsible-component :title="faq.question" :content="faq.answer" />
-          </li>
-        </ul>
+        <section v-for="(items, cat) in grouped" :key="cat">
+          <h2>{{ cat }}</h2>
+          <details v-for="faq in items" :key="faq.id">
+            <summary>{{ faq.question }}</summary>
+            <p>{{ faq.answer }}</p>
+          </details>
+        </section>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.container {
-  
+.faq-page {
+  --line: color-mix(in srgb, currentColor 18%, transparent);
+  max-width: 44rem;
   margin: 0 auto;
-  padding: 20px;
+  padding: 2rem 1.25rem;
 }
 
-.search-input {
+h1 { margin: 0 0 1.5rem; }
+h2 { margin: 2.5rem 0 0.5rem; font-size: 1.15rem; }
+
+.search {
+  box-sizing: border-box;
   width: 100%;
-  padding: 8px;
-  margin: 10px 0;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-
-.categories-container {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 0 0.75rem;
-}
-
-.category-btn {
-  margin-right: 6px;
-  margin-bottom: 6px;
-  padding: 6px 12px;
-  border: 1px solid #ccc;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
-  background-color: var(--button-bg-color, #f9d);
-  color: var(--button-text-color, #000);
+}
+
+/* Mobile: one swipeable row */
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 4px 4px 0.5rem;
+  overflow-x: auto;
+}
+
+.filter {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   cursor: pointer;
 }
 
-.category-btn.active {
-  background-color: #ddd;
+.filter.active {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-color: currentColor;
 }
 
-.no-results {
-  padding: 10px;
-  border: 1px solid #eee;
-}
+.count { margin-left: 0.25rem; opacity: 0.65; }
 
-.category-group {
-  margin-bottom: 0.25rem;
-  
-}
+.results { min-width: 0; }
+.results section:first-of-type h2 { margin-top: 1rem; }
 
-.faq-list {
+details { border-bottom: 1px solid var(--line); }
+
+summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  font-weight: 600;
   list-style: none;
-  padding-left: 0;
-  
-}
-
-.faq-item {
-  margin-bottom: 8px;
-  border: 1px solid #ccc;
-  padding: 8px;
-  border-radius: 4px;
-}
-
-.faq-item summary {
   cursor: pointer;
-  font-weight: bold;
 }
 
-.faq-item p {
-  margin-top: 4px;
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '+'; }
+details[open] summary::after { content: '−'; }
+
+details p {
+  margin: 0 0 1.25rem;
+  line-height: 1.65;
+  white-space: pre-line;
 }
 
-.keywords {
-  font-size: 12px;
-  color: #555;
-}
+.empty { margin-top: 2rem; }
 
-@media (min-width: 768px) {
-  .categories-container {
-    grid-template-columns: repeat(2, 1fr);
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Desktop: sticky sidebar */
+@media (min-width: 900px) {
+  .faq-page { max-width: 64rem; }
+
+  .faq-layout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+    margin-top: 1.5rem;
   }
-}
 
-/* Desktop layout */
-@media (min-width: 1024px) {
-  .categories-container {
-    padding: 0.5rem 2rem;
+  .filters {
+    position: sticky;
+    top: 1rem; /* increase if the site header is sticky */
+    flex-direction: column;
+    margin-top: 0;
+    overflow: visible;
   }
 
-  .categories-container {
-    grid-template-columns: repeat(4, 1fr);
+  .filter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    border-radius: 0.5rem;
   }
 }
 </style>
