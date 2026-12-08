@@ -22,25 +22,34 @@ const items = computed(() => {
 
 <template>
   <section v-if="items.length" class="next-events" aria-label="Coming up at Enon">
-    <ul class="next-list">
-      <li v-for="e in items" :key="e.key" :data-category="e.category">
-        <NuxtLink class="next-item" :to="e.href ?? '/whats-on/'">
-          <span class="next-when">{{ formatDay(e.date, now.date) }} · {{ formatTime(e.time) }}</span>
-          <span class="next-title">{{ e.title }}</span>
-          <span v-if="e.audience || e.detail" class="next-audience">{{ e.audience ?? e.detail }}</span>
-        </NuxtLink>
-      </li>
-    </ul>
+    <div class="next-bar">
+      <ul class="next-list">
+        <li v-for="e in items" :key="e.key" :data-category="e.category">
+          <NuxtLink class="next-item" :to="e.href ?? '/whats-on/'">
+            <span class="next-when">{{ formatDay(e.date, now.date) }} · {{ formatTime(e.time) }}</span>
+            <span class="next-title">{{ e.title }}</span>
+            <span v-if="e.audience || e.detail" class="next-audience">{{ e.audience ?? e.detail }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
+
+      <NuxtLink class="next-more" to="/whats-on/">
+        <span class="next-more-label">See more</span>
+        <span class="next-more-sub">of what's on <span aria-hidden="true">→</span></span>
+      </NuxtLink>
+    </div>
   </section>
 </template>
 
 <style scoped>
 /*
-- Default (< 1024px): One bar across the top of the picture. Each event is a segment.
-- Columns are at least 10rem wide on large screens but never wider than
-- a third of the bar, so at least 3 segments always fit and nothing
-- needs to scroll. Extra segments wrap onto a zero-height row and are
-- clipped. Text and padding shrink with the bar's width (cqi units).
+- Default (>= 425px, < 1024px): One bar across the top of the picture. Each event
+  is a segment, with a fixed-width "See more" tile at the end of the bar.
+- Columns are at least 9rem but never wider than a third of the grid, so at
+  least 3 segments always fit and nothing needs to scroll. Extra segments wrap
+  onto a zero-height row and are clipped. Text and padding shrink with the
+  bar's width (cqi units).
+- < 425px: the tile becomes a right-aligned pill under the bar.
 */
 .next-events {
   position: absolute;
@@ -51,11 +60,22 @@ const items = computed(() => {
   background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent);
   color: #fff;
   pointer-events: none;
-  
+}
+
+/* Border/background live on the bar so the tile shares them with the list */
+.next-bar {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: rgb(0 0 0 / 0.25);
+  backdrop-filter: blur(0px);
+  pointer-events: auto;
 }
 
 .next-list {
-  bottom: 0;
+  flex: 1;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(9rem, 33.333%), 1fr));
   grid-template-rows: auto;     /* first row sizes to its segments */
@@ -64,10 +84,6 @@ const items = computed(() => {
   padding: 0;
   overflow: hidden;
   list-style: none;
-  border: 1px solid rgb(255 255 255 / 0.25);
-  background: rgb(0 0 0 / 0.25);
-  backdrop-filter: blur(0px);
-  pointer-events: auto;
 }
 
 .next-list li {
@@ -127,6 +143,90 @@ const items = computed(() => {
   font-size: clamp(0.62rem, 0.28rem + 1.1cqi, 0.76rem);
   line-height: 1.25;
   opacity: 0.85;
+}
+
+/* "See more" tile: same look as a segment, neutral tint, fixed width */
+.next-more {
+  flex: 0 0 clamp(4.5rem, 14cqi, 7rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 0.45rem clamp(0.3rem, 1.6cqi, 0.8rem);
+  color: #fff;
+  text-decoration: none;
+  background: rgb(255 255 255 / 0.14);
+  border-left: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 -2px 0 rgb(255 255 255 / 0.4);
+}
+
+.next-more:hover,
+.next-more:focus-visible {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.next-more-label {
+  font-size: clamp(0.72rem, 0.4rem + 1.4cqi, 0.85rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.next-more-sub {
+  font-size: clamp(0.62rem, 0.3rem + 1.2cqi, 0.8rem);
+  line-height: 1.25;
+  opacity: 0.85;
+}
+
+/* Very small screens (< 425px): tile becomes a right-aligned pill under the bar */
+@media (max-width: 424px) {
+  /* Bar stops being the bordered strip; the list takes over that styling */
+  .next-bar {
+    display: block;
+    overflow: visible;
+    border: 0;
+    background: none;
+    pointer-events: none;
+  }
+
+  .next-list {
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: rgb(0 0 0 / 0.25);
+    pointer-events: auto;
+  }
+
+  .next-more {
+    display: block;
+    width: fit-content;
+    margin: -0.1rem 0 0 auto;
+    z-index: -1;
+    padding: 0.1rem 0.4rem;
+    background: rgb(0 0 0 / 0.65);
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-top: none;
+    box-shadow: none;
+    pointer-events: auto;
+  }
+
+  .next-more:hover,
+  .next-more:focus-visible {
+    background: rgb(0 0 0 / 0.55);
+  }
+
+  .next-more-label,
+  .next-more-sub {
+    display: inline;
+    font-size: clamp(0.68rem, 0.35rem + 1.3cqi, 0.82rem);
+  }
+
+  .next-more-label {
+    font-weight: 700;
+    
+  }
+
+  .next-more-sub {
+    display: none;
+    
+  }
 }
 
 /* Laptop+ (>= 1024px): keep on the image, moved to the bottom below the title */
