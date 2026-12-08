@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useEvents, formatDay, formatTime } from '~/composables/useEvents' // adjust path
 
 const props = withDefaults(defineProps<{ weeks?: number; moreWeeks?: number }>(), {
@@ -24,17 +24,52 @@ const CALENDAR_FEEDS: Record<string, string> = {
 // Same value on server and client, so no hydration mismatch
 const host = useRequestURL().host || 'enonbaptistchatham.org.uk'
 
-const getCalendarUrl = (title: string): string | null => {
+interface CalendarOption {
+    label: string
+    url: string
+    hint?: string
+}
+
+// Add more options here later (e.g. "This session only") and they appear in the dropdown
+const getCalendarOptions = (title: string): CalendarOption[] => {
     const lowerTitle = title.toLowerCase()
     const match = Object.entries(CALENDAR_FEEDS).find(([, keyword]) =>
         lowerTitle.includes(keyword.toLowerCase())
     )
-    return match ? `webcal://${host}/calendar/${match[0]}.ics` : null
+    if (!match) return []
+    return [
+        {
+            label: 'All sessions',
+            url: `webcal://${host}/calendar/${match[0]}.ics`,
+            hint: 'Adds all sessions to your calendar and keeps them up to date',
+        },
+    ]
 }
 
 const rows = computed(() =>
-    shown.value.map((e) => ({ ...e, calendarUrl: getCalendarUrl(e.title) }))
+    shown.value.map((e) => ({ ...e, calendarOptions: getCalendarOptions(e.title) }))
 )
+
+// Only one dropdown open at a time
+const openKey = ref<string | null>(null)
+const toggle = (key: string) => {
+    openKey.value = openKey.value === key ? null : key
+}
+const close = () => {
+    openKey.value = null
+}
+const onKeydown = (ev: KeyboardEvent) => {
+    if (ev.key === 'Escape') close()
+}
+
+onMounted(() => {
+    document.addEventListener('click', close)
+    document.addEventListener('keydown', onKeydown)
+})
+onBeforeUnmount(() => {
+    document.removeEventListener('click', close)
+    document.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <template>
@@ -63,15 +98,23 @@ const rows = computed(() =>
                             <span v-if="e.detail" class="detail">{{ e.detail }}</span>
                         </td>
                         <td class="col-calendar">
-                            <a
-                                v-if="e.calendarUrl"
-                                :href="e.calendarUrl"
-                                class="calendar-link"
-                                :aria-label="`Add ${e.title} to your calendar`"
-                                title="Adds all sessions to your calendar and keeps them up to date"
-                            >
-                                Add to calendar
-                            </a>
+                            <div v-if="e.calendarOptions.length" class="calendar-menu">
+                                <button
+                                    type="button"
+                                    class="calendar-toggle"
+                                    aria-haspopup="true"
+                                    :aria-expanded="openKey === e.key"
+                                    :aria-label="`Add ${e.title} to your calendar`"
+                                    @click.stop="toggle(e.key)"
+                                >
+                                    Add to calendar
+                                </button>
+                                <ul v-if="openKey === e.key" class="calendar-list">
+                                    <li v-for="o in e.calendarOptions" :key="o.url">
+                                        <a :href="o.url" :title="o.hint" @click="close">{{ o.label }}</a>
+                                    </li>
+                                </ul>
+                            </div>
                         </td>
                     </tr>
                     <tr v-if="!rows.length">
@@ -105,8 +148,8 @@ const rows = computed(() =>
     white-space: nowrap;
 }
 
+/* No overflow clipping here, otherwise the dropdown menu would be cut off */
 .table-wrap {
-    overflow-x: auto; /* safety net: scroll rather than clip if it ever overflows */
     border-radius: 1rem;
     background: #fff;
     box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
@@ -173,22 +216,63 @@ const rows = computed(() =>
     font-size: 0.9rem;
 }
 
-.calendar-link {
+/* Calendar dropdown */
+.calendar-menu {
+    position: relative;
     display: inline-block;
+}
+
+.calendar-toggle {
     padding: 0.1rem 0.6rem;
     border: 1px solid var(--accent);
     border-radius: 999px;
+    background: transparent;
     color: var(--accent);
+    font: inherit;
     font-size: 0.8rem;
     font-weight: 600;
-    text-decoration: none;
+    cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.calendar-link:hover,
-.calendar-link:focus-visible {
+.calendar-toggle::after {
+    content: ' ▾';
+}
+
+.calendar-toggle:hover,
+.calendar-toggle:focus-visible,
+.calendar-toggle[aria-expanded='true'] {
     background: var(--accent);
     color: #fff;
+}
+
+.calendar-list {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 10;
+    min-width: 10rem;
+    margin: 0.35rem 0 0;
+    padding: 0.35rem;
+    list-style: none;
+    background: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+
+.calendar-list a {
+    display: block;
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.5rem;
+    color: inherit;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.calendar-list a:hover,
+.calendar-list a:focus-visible {
+    background: rgb(26 74 110 / 0.1);
+    color: var(--accent);
 }
 
 .empty {
@@ -249,6 +333,7 @@ const rows = computed(() =>
 
     .col-time {
         grid-area: time;
+        justify-self: end;
         color: var(--muted);
     }
 
@@ -263,12 +348,12 @@ const rows = computed(() =>
         justify-self: end;
     }
 
-    /* No calendar link: drop the cell and let the event use the full width */
+    /* No calendar dropdown: drop the cell and let the event use the full width */
     .col-calendar:empty {
         display: none;
     }
 
-    .events tbody tr:not(:has(.calendar-link)) .col-what {
+    .events tbody tr:not(:has(.calendar-menu)) .col-what {
         grid-column: 1 / -1;
     }
 

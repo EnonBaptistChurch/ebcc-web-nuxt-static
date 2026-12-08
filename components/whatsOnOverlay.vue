@@ -49,7 +49,8 @@ const items = computed(() => {
   least 3 segments always fit and nothing needs to scroll. Extra segments wrap
   onto a zero-height row and are clipped. Text and padding shrink with the
   bar's width (cqi units).
-- < 425px: the tile becomes a right-aligned pill under the bar.
+- < 425px: the tile becomes a small tab under the bar.
+- >= 1024px: bar sits bottom right of the picture, beside the title.
 */
 .next-events {
   position: absolute;
@@ -62,12 +63,11 @@ const items = computed(() => {
   pointer-events: none;
 }
 
-/* Border/background live on the bar so the tile shares them with the list */
+/* Background lives on the bar so the tile shares it with the list */
 .next-bar {
   display: flex;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.25);
   background: rgb(0 0 0 / 0.25);
   backdrop-filter: blur(0px);
   pointer-events: auto;
@@ -177,9 +177,9 @@ const items = computed(() => {
   opacity: 0.85;
 }
 
-/* Very small screens (< 425px): tile becomes a right-aligned pill under the bar */
+/* Very small screens (< 425px): tile becomes a small tab under the bar */
 @media (max-width: 424px) {
-  /* Bar stops being the bordered strip; the list takes over that styling */
+  /* Bar stops being a flex strip; the list takes over the border/background */
   .next-bar {
     display: block;
     overflow: visible;
@@ -198,7 +198,6 @@ const items = computed(() => {
     display: block;
     width: fit-content;
     margin: -0.1rem 0 0 auto;
-    z-index: -1;
     padding: 0.1rem 0.4rem;
     background: rgb(0 0 0 / 0.65);
     border: 1px solid rgb(255 255 255 / 0.25);
@@ -212,30 +211,16 @@ const items = computed(() => {
     background: rgb(0 0 0 / 0.55);
   }
 
-  .next-more-label,
-  .next-more-sub {
+  .next-more-label {
     display: inline;
     font-size: clamp(0.68rem, 0.35rem + 1.3cqi, 0.82rem);
-  }
-
-  .next-more-label {
     font-weight: 700;
-    
   }
 
   .next-more-sub {
     display: none;
-    
   }
 }
 
-/* Laptop+ (>= 1024px): keep on the image, moved to the bottom below the title */
-@media (min-width: 1024px) {
-  .next-events {
-    inset: auto var(--next-events-right, 0) 0.5rem 1rem;
-    padding: 0;
-    background: none;
-    max-width: max(50%, 800px);
-  }
-}
+
 </style>
