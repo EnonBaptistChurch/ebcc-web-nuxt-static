@@ -1,8 +1,8 @@
 // scripts/fetch-calendar.ts
 //
 // Runs at build time (like fetch-sermons). Downloads the church's public Google Calendar
-// (ICS feed), expands repeating events into individual dates, and saves the next ~13 months
-// to data/calendar-events.json, which the "What's on" layout reads.
+// (ICS feed), expands repeating events into individual dates, saves the next ~13 months
+// to data/calendar-events.json, and writes filtered .ics feeds to public/calendar/.
 //
 //   npm run fetch-calendar
 //
@@ -20,8 +20,16 @@ import ical from 'node-ical';
 const CALENDAR_URL = process.env.CALENDAR_ICS_URL;
 // npm scripts run from the project root
 const OUT_FILE = resolve(process.cwd(), 'data/calendar-events.json');
-const ICS_FILE = resolve(process.cwd(), 'public/calendar/calendar.ics');
+const ICS_DIR = resolve(process.cwd(), 'public/calendar');
+const ICS_FILE = resolve(ICS_DIR, 'calendar.ics');
 const DAYS_AHEAD = 400;
+
+const CALENDAR_FEEDS: Record<string, string> = {
+  'first-steps': 'First Steps',
+  'discoverers': 'Discoverers',
+  'coffee-morning': 'Coffee Morning',
+  'all': '',
+};
 
 interface CalendarEvent {
   title: string;
@@ -44,6 +52,15 @@ const londonTime = (d: Date): string =>
 // node-ical sometimes gives text fields as { val, params } rather than a string
 const text = (v: any): string => (typeof v === 'string' ? v : (v?.val ?? ''));
 const cancelled = (ev: any): boolean => text(ev.status).toUpperCase() === 'CANCELLED';
+
+const filterICS = (ics: string, match: string): string => {
+  if (!match) return ics;
+  return ics.replace(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r?\n?/g, block => {
+    const unfolded = block.replace(/\r?\n[ \t]/g, '');
+    const title = unfolded.match(/^SUMMARY[^:\r\n]*:(.*)$/m)?.[1] ?? '';
+    return title.toLowerCase().includes(match.toLowerCase()) ? block : '';
+  });
+};
 
 const expandEvents = (icsText: string, now: Date = new Date()): CalendarEvent[] => {
   const today = londonDay(now);
@@ -95,16 +112,21 @@ const main = async () => {
       if (!res.ok) throw new Error(`Calendar responded ${res.status}`);
       icsText = await res.text();
     }
-    const events = expandEvents(icsText);
     if (!icsText.includes('BEGIN:VCALENDAR')) throw new Error('Response is not an ICS file');
-    await mkdir(dirname(ICS_FILE), { recursive: true });
+    const events = expandEvents(icsText);
+
+    await mkdir(ICS_DIR, { recursive: true });
     await writeFile(ICS_FILE, icsText, 'utf8');
+    for (const [name, match] of Object.entries(CALENDAR_FEEDS)) {
+      await writeFile(resolve(ICS_DIR, `${name}.ics`), filterICS(icsText, match), 'utf8');
+    }
+
     await mkdir(dirname(OUT_FILE), { recursive: true });
     await writeFile(
       OUT_FILE,
       JSON.stringify({ generatedAt: new Date().toISOString(), events }, null, 2) + '\n'
     );
-    console.log(`[calendar] saved ${events.length} upcoming events to data/calendar-events.json`);
+    console.log(`[calendar] saved ${events.length} upcoming events to data/calendar-events.json and wrote .ics feeds to public/calendar/`);
   } catch (err) {
     console.warn(`[calendar] WARNING: could not update the calendar (${(err as Error).message}).`);
     if (existsSync(OUT_FILE)) {
