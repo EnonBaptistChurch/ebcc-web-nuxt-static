@@ -4,6 +4,9 @@ import fs from 'fs/promises'
 const FEEDS: Record<string, string> = {
   // file name: text to match in the event title
   'first-steps': 'First Steps',
+  'discoverers': 'Discoverers',
+  'coffee-morning': 'Coffee Morning',
+  'all': '', // all events
 }
 
 function filterICS(ics: string, match: string) {
