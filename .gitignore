@@ -28,3 +28,4 @@ logs
 
 /data/sermons.json
 /data/calendar*.json
+/public/calendar/*.ics
