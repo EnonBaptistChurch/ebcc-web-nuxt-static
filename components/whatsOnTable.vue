@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = withDefaults(defineProps<{ weeks?: number; moreWeeks?: number }>(), {
-    weeks: 2,
-    moreWeeks: 8,
+    weeks: 4,
+    moreWeeks: 12,
 })
 
 const { now, within } = useEvents()
@@ -11,6 +11,23 @@ const short = computed(() => within(props.weeks * 7))
 const long = computed(() => within(props.moreWeeks * 7))
 const shown = computed(() => (expanded.value ? long.value : short.value))
 const hasMore = computed(() => long.value.length > short.value.length)
+
+const SUBSCRIBABLE_FEEDS: Record<string, string> = {
+    'first-steps': 'First Steps',
+    'discoverers': 'Discoverers',
+    'coffee-morning': 'Coffee Morning'
+}
+
+const getSubscribeUrl = (title: string): string | null => {
+    const lowerTitle = title.toLowerCase()
+    const match = Object.entries(SUBSCRIBABLE_FEEDS).find(([, keyword]) =>
+        lowerTitle.includes(keyword.toLowerCase())
+    )
+    if (!match) return null
+
+    const host = import.meta.client ? window.location.host : 'enonbaptistchatham.org.uk'
+    return `webcal://${host}/calendar/${match[0]}.ics`
+}
 </script>
 
 <template>
@@ -32,12 +49,20 @@ const hasMore = computed(() => long.value.length > short.value.length)
                             {{ formatTime(e.time) }}<template v-if="e.end"> – {{ formatTime(e.end) }}</template>
                         </td>
                         <td class="col-what">
-                            <NuxtLink v-if="e.href" :to="e.href">{{ e.title }}</NuxtLink>
+                            <NuxtLink :to="e.href" v-if="e.href">{{ e.title }}</NuxtLink>
                             <span v-else>{{ e.title }}</span>
                             <span v-if="e.audience" class="audience">{{ e.audience }}</span>
+                            <a
+                                v-if="getSubscribeUrl(e.title)"
+                                :href="getSubscribeUrl(e.title)!"
+                                class="subscribe-link"
+                                :aria-label="`Subscribe to ${e.title} calendar`"
+                            >
+                                Subscribe
+                            </a>
                             <span v-if="e.detail" class="detail">{{ e.detail }}</span>
                         </td>
-                    </tr>   
+                    </tr>
                     <tr v-if="!shown.length">
                         <td class="empty" colspan="3">Nothing coming up just now. Please check back soon.</td>
                     </tr>
@@ -121,6 +146,25 @@ const hasMore = computed(() => long.value.length > short.value.length)
     font-weight: 600;
 }
 
+.col-what a.subscribe-link {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.col-what a.subscribe-link:hover,
+.col-what a.subscribe-link:focus-visible {
+    background: var(--accent);
+    color: #fff;
+}
+
 .detail {
     margin-left: 0.5rem;
     color: var(--muted);
@@ -151,11 +195,10 @@ const hasMore = computed(() => long.value.length > short.value.length)
 }
 
 .col-what a {
-        text-decoration: none;
-        color: inherit;
-    }
+    text-decoration: none;
+    color: inherit;
+}
 
-/* Narrow screens: each row becomes a small stacked entry */
 @media (max-width: 39.99rem) {
     .events thead {
         position: absolute;
@@ -188,14 +231,16 @@ const hasMore = computed(() => long.value.length > short.value.length)
         color: var(--muted);
     }
 
-    .col-what > a,
+    .col-what > a:not(.subscribe-link),
     .col-what > span:first-child {
         display: block;
     }
 
-    .audience {
+    .audience,
+    .col-what a.subscribe-link {
         display: inline-block;
         margin-left: 0;
+        margin-right: 0.4rem;
         margin-top: 0.4rem;
     }
 
