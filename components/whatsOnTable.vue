@@ -37,11 +37,23 @@ const getCalendarOptions = (title: string): CalendarOption[] => {
         lowerTitle.includes(keyword.toLowerCase())
     )
     if (!match) return []
+    const slug = match[0]
+    const webcal = `webcal://${host}/calendar/${slug}.ics`
     return [
         {
-            label: 'All sessions',
-            url: `webcal://${host}/calendar/${match[0]}.ics`,
-            hint: 'Adds all sessions to your calendar and keeps them up to date',
+            label: 'All sessions – Apple / Outlook',
+            url: webcal,
+            hint: 'Subscribes and keeps the calendar up to date',
+        },
+        {
+            label: 'All sessions – Google Calendar',
+            url: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,
+            hint: 'Subscribes in Google Calendar and keeps it up to date',
+        },
+        {
+            label: 'All sessions – download (.ics)',
+            url: `https://${host}/calendar/${slug}.ics`,
+            hint: 'One-off download, does not update automatically',
         },
     ]
 }
