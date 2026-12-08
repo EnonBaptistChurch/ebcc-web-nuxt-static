@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useEvents, formatDay, formatTime } from '~/composables/useEvents' // adjust path
+
 const props = withDefaults(defineProps<{ weeks?: number; moreWeeks?: number }>(), {
     weeks: 4,
     moreWeeks: 12,
@@ -12,22 +15,26 @@ const long = computed(() => within(props.moreWeeks * 7))
 const shown = computed(() => (expanded.value ? long.value : short.value))
 const hasMore = computed(() => long.value.length > short.value.length)
 
-const SUBSCRIBABLE_FEEDS: Record<string, string> = {
+const CALENDAR_FEEDS: Record<string, string> = {
     'first-steps': 'First Steps',
     'discoverers': 'Discoverers',
-    'coffee-morning': 'Coffee Morning'
+    'coffee-morning': 'Coffee Morning',
 }
 
-const getSubscribeUrl = (title: string): string | null => {
+// Same value on server and client, so no hydration mismatch
+const host = useRequestURL().host || 'enonbaptistchatham.org.uk'
+
+const getCalendarUrl = (title: string): string | null => {
     const lowerTitle = title.toLowerCase()
-    const match = Object.entries(SUBSCRIBABLE_FEEDS).find(([, keyword]) =>
+    const match = Object.entries(CALENDAR_FEEDS).find(([, keyword]) =>
         lowerTitle.includes(keyword.toLowerCase())
     )
-    if (!match) return null
-
-    const host = import.meta.client ? window.location.host : 'enonbaptistchatham.org.uk'
-    return `webcal://${host}/calendar/${match[0]}.ics`
+    return match ? `webcal://${host}/calendar/${match[0]}.ics` : null
 }
+
+const rows = computed(() =>
+    shown.value.map((e) => ({ ...e, calendarUrl: getCalendarUrl(e.title) }))
+)
 </script>
 
 <template>
@@ -40,31 +47,35 @@ const getSubscribeUrl = (title: string): string | null => {
                         <th scope="col">Date</th>
                         <th scope="col">Time</th>
                         <th scope="col">What's on</th>
+                        <th scope="col">Calendar</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="e in shown" :key="e.key" :class="{ today: e.date === now.date }">
+                    <tr v-for="e in rows" :key="e.key" :class="{ today: e.date === now.date }">
                         <td class="col-date">{{ formatDay(e.date, now.date) }}</td>
                         <td class="col-time">
                             {{ formatTime(e.time) }}<template v-if="e.end"> – {{ formatTime(e.end) }}</template>
                         </td>
                         <td class="col-what">
-                            <NuxtLink :to="e.href" v-if="e.href">{{ e.title }}</NuxtLink>
+                            <NuxtLink v-if="e.href" :to="e.href">{{ e.title }}</NuxtLink>
                             <span v-else>{{ e.title }}</span>
                             <span v-if="e.audience" class="audience">{{ e.audience }}</span>
-                            <a
-                                v-if="getSubscribeUrl(e.title)"
-                                :href="getSubscribeUrl(e.title)!"
-                                class="subscribe-link"
-                                :aria-label="`Subscribe to ${e.title} calendar`"
-                            >
-                                Subscribe
-                            </a>
                             <span v-if="e.detail" class="detail">{{ e.detail }}</span>
                         </td>
+                        <td class="col-calendar">
+                            <a
+                                v-if="e.calendarUrl"
+                                :href="e.calendarUrl"
+                                class="calendar-link"
+                                :aria-label="`Add ${e.title} to your calendar`"
+                                title="Adds all sessions to your calendar and keeps them up to date"
+                            >
+                                Add to calendar
+                            </a>
+                        </td>
                     </tr>
-                    <tr v-if="!shown.length">
-                        <td class="empty" colspan="3">Nothing coming up just now. Please check back soon.</td>
+                    <tr v-if="!rows.length">
+                        <td class="empty" colspan="4">Nothing coming up just now. Please check back soon.</td>
                     </tr>
                 </tbody>
             </table>
@@ -81,6 +92,8 @@ const getSubscribeUrl = (title: string): string | null => {
     --accent: var(--accent-colour, #1a4a6e);
     --muted: #6b6b6b;
     --rule: #ddd5cb;
+    /* Lets the layout respond to this component's width, not the viewport's */
+    container-type: inline-size;
 }
 
 .visually-hidden {
@@ -93,7 +106,7 @@ const getSubscribeUrl = (title: string): string | null => {
 }
 
 .table-wrap {
-    overflow: hidden;
+    overflow-x: auto; /* safety net: scroll rather than clip if it ever overflows */
     border-radius: 1rem;
     background: #fff;
     box-shadow: 0 2px 10px rgb(0 0 0 / 0.08);
@@ -128,7 +141,8 @@ const getSubscribeUrl = (title: string): string | null => {
     white-space: nowrap;
 }
 
-.col-time {
+.col-time,
+.col-calendar {
     white-space: nowrap;
 }
 
@@ -136,7 +150,13 @@ const getSubscribeUrl = (title: string): string | null => {
     color: var(--accent);
 }
 
+.col-what a {
+    text-decoration: none;
+    color: inherit;
+}
+
 .audience {
+    display: inline-block;
     margin-left: 0.5rem;
     padding: 0.1rem 0.6rem;
     border-radius: 999px;
@@ -144,11 +164,17 @@ const getSubscribeUrl = (title: string): string | null => {
     color: var(--accent);
     font-size: 0.8rem;
     font-weight: 600;
+    white-space: nowrap; /* wrap the whole pill, never break inside it */
 }
 
-.col-what a.subscribe-link {
-    display: inline-block;
+.detail {
     margin-left: 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.calendar-link {
+    display: inline-block;
     padding: 0.1rem 0.6rem;
     border: 1px solid var(--accent);
     border-radius: 999px;
@@ -159,16 +185,10 @@ const getSubscribeUrl = (title: string): string | null => {
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.col-what a.subscribe-link:hover,
-.col-what a.subscribe-link:focus-visible {
+.calendar-link:hover,
+.calendar-link:focus-visible {
     background: var(--accent);
     color: #fff;
-}
-
-.detail {
-    margin-left: 0.5rem;
-    color: var(--muted);
-    font-size: 0.9rem;
 }
 
 .empty {
@@ -194,12 +214,8 @@ const getSubscribeUrl = (title: string): string | null => {
     color: #fff;
 }
 
-.col-what a {
-    text-decoration: none;
-    color: inherit;
-}
-
-@media (max-width: 39.99rem) {
+/* Compact layout whenever the component itself is narrow (not just small screens) */
+@container (max-width: 40rem) {
     .events thead {
         position: absolute;
         width: 1px;
@@ -208,12 +224,17 @@ const getSubscribeUrl = (title: string): string | null => {
         clip-path: inset(50%);
     }
 
+    .events,
+    .events tbody {
+        display: block;
+    }
+
     .events tbody tr {
         display: grid;
         grid-template-columns: 1fr auto;
         grid-template-areas:
             'date time'
-            'what what';
+            'what sub';
         gap: 0.15rem 1rem;
         padding: 0.8rem 1.25rem;
     }
@@ -231,14 +252,32 @@ const getSubscribeUrl = (title: string): string | null => {
         color: var(--muted);
     }
 
-    .col-what > a:not(.subscribe-link),
+    .col-what {
+        grid-area: what;
+    }
+
+    /* Bottom-right corner, lined up with the last line of the event */
+    .col-calendar {
+        grid-area: sub;
+        align-self: end;
+        justify-self: end;
+    }
+
+    /* No calendar link: drop the cell and let the event use the full width */
+    .col-calendar:empty {
+        display: none;
+    }
+
+    .events tbody tr:not(:has(.calendar-link)) .col-what {
+        grid-column: 1 / -1;
+    }
+
+    .col-what > a,
     .col-what > span:first-child {
         display: block;
     }
 
-    .audience,
-    .col-what a.subscribe-link {
-        display: inline-block;
+    .audience {
         margin-left: 0;
         margin-right: 0.4rem;
         margin-top: 0.4rem;
@@ -250,9 +289,9 @@ const getSubscribeUrl = (title: string): string | null => {
         margin-top: 0.25rem;
     }
 
-    .empty {
-        grid-column: 1 / -1;
-        grid-area: auto;
+    /* Empty-state message spans the full row */
+    .events tbody tr:has(.empty) {
+        display: block;
     }
 }
 </style>
