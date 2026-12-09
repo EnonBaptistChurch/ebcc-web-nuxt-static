@@ -14,6 +14,7 @@ const handleMouseEnter = (item: NavItem) => {
     clearTimeout(leaveTimer)
     leaveTimer = null
   }
+
   if (item.submenu) {
     activeSubmenu.value = item.title
   } else {
@@ -117,6 +118,12 @@ const isActive = (title: string) => {
   display: none;
   align-items: center;
   gap: 0.25rem;
+}
+
+@media (min-width: 1024px) {
+  .desktop-menu {
+    display: flex;
+  }
 }
 
 .nav-item-wrapper {
