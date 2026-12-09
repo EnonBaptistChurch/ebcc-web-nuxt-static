@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { Elders as elders, type Elder } from '../../data/ChurchLeaders'
 
+import { useHead } from 'nuxt/app';
+useHead({
+  title: 'Church Leaders | Enon Baptist Church',
+  meta: [
+    {
+      name: 'description',
+      content:
+        'Learn more about the leadership team at Enon Baptist Church.',
+    }
+  ]
+})
+
 function initials(name: string): string {
   return name
     .split(' ')
@@ -65,6 +77,8 @@ function getPossessiveFirstName(person: Elder): string {
     ? `${personName}'`
     : `${personName}'s`
 }
+
+
 </script>
 
 <template>
