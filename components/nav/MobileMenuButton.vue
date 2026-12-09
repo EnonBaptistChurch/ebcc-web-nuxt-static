@@ -45,6 +45,12 @@ const props = defineProps({
   display: block;
 }
 
+@media (min-width: 1200px) {
+  .mobile-menu-button {
+    display: none;
+  }
+}
+
 .burger-button {
   display: inline-flex;
   align-items: center;

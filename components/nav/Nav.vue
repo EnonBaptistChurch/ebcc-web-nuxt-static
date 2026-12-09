@@ -117,16 +117,7 @@ nav {
 }
 
 
-/* Desktop breakpoint */
-@media (min-width: 1024px) {
-  .desktop-menu {
-    display: flex;
-  }
-  
-  .mobile-menu-button {
-    display: none;
-  }
-}
+
 
 
 
