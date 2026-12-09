@@ -19,9 +19,9 @@ export function parseContentSnippet(snippet: string, duration: string): ParsedSn
   const date = lines[2];
   if (!date || parseDateString(date) === 0) return null;
 
-  if(lines.length>4 && lines.findIndex(l=>l.toLowerCase().includes('reference'))>-1){
+  if(lines.length>5 && lines.findIndex(l=>l.toLowerCase().includes('reference'))>-1){
     console.log(snippet, 'invalid snippet');
-    console.log(lines[5], 'invalid snippet');
+    console.log(lines[6], 'invalid snippet');
   }
   const potentialSpeaker = lines[1] != null ? lines[1] : "";
 const speaker = convertToSpeaker(deDupe(potentialSpeaker));
