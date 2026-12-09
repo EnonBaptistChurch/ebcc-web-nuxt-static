@@ -5,6 +5,16 @@ export default defineNuxtConfig({
   ssr: true,
   devtools: { enabled: false },
   css: ['~/public/css/site.css'], 
+  nitro: {
+    prerender: {
+      routes: [
+        '/calendar/all.ics',
+        '/calendar/first-steps.ics',
+        '/calendar/discoverers.ics',
+        '/calendar/coffee-morning.ics',
+      ],
+    },
+  },
   alias: {
     '@': './',
   },
@@ -32,6 +42,11 @@ export default defineNuxtConfig({
       }
     }
   },
+  vue: {
+      compilerOptions: {
+        isCustomElement: (tag: string) => tag.startsWith('swiper-')
+      }
+    } as any,
   vite: {
     build: {
       minify: 'esbuild',  // Minify JavaScript using esbuild
@@ -58,10 +73,6 @@ export default defineNuxtConfig({
     server: {
       allowedHosts: ['enonbaptistchatham.org.uk', 'localhost']
     },
-    vue: {
-      compilerOptions: {
-        isCustomElement: (tag: string) => tag.startsWith('swiper-')
-      }
-    } as any
+    
   }
 })

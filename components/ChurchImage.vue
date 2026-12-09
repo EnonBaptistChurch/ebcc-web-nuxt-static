@@ -20,11 +20,20 @@
       fetchpriority="high"
     />
     <div class="church-hero__shade" aria-hidden="true" />
+    <SnowEffect contained :enabled="snow" :count="snowAmount" :limit="3.5" />
     <div v-if="$slots.default" class="church-hero__content">
       <slot />
     </div>
   </section>
 </template>
+<script setup>
+import { ref, computed } from 'vue'
+
+const now = new Date()
+const snow = computed(() => now.getMonth() === 11 && now.getDate() === 25)
+const snowAmount = ref(600)
+import SnowEffect from '../components/misc/snoweffect.vue'
+</script>
 
 <style scoped>
 .church-hero {
@@ -32,7 +41,7 @@
   overflow: hidden;
   width: 100%;
   /* Taller than before so the roof peak isn't clipped on wide screens */
-  height: clamp(280px, 42vw, 665px);
+  height: clamp(280px, 42vw, 595px);
   background-color: #1f2937; /* shown while the image loads */
 }
 
