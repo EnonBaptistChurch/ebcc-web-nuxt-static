@@ -5,16 +5,6 @@ export default defineNuxtConfig({
   ssr: true,
   devtools: { enabled: false },
   css: ['~/public/css/site.css'], 
-  nitro: {
-    prerender: {
-      routes: [
-        '/calendar/all.ics',
-        '/calendar/first-steps.ics',
-        '/calendar/discoverers.ics',
-        '/calendar/coffee-morning.ics',
-      ],
-    },
-  },
   alias: {
     '@': './',
   },
