@@ -57,7 +57,7 @@ definePageMeta({
     subtitle: 'Fellowship and Bible study for women at Enon Baptist Church, Chatham',
     heroImage: '/images/whats-on/ladies-meeting/hero.jpeg',
     facts: [
-      { title: 'Ladies Meeting', detail: '1st & 3rd Thursday, 1.45pm' },
+      { title: 'Ladies Meeting', detail: 'Normally 1st & 3rd Thursday, 1.45pm' },
       { title: 'Ladies Bible Study', detail: 'Monthly, on a Tuesday' },
       // { title: 'All ladies welcome', detail: 'Newcomers very welcome' }
     ],
