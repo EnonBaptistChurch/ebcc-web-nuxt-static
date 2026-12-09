@@ -120,7 +120,7 @@ const isActive = (title: string) => {
   gap: 0.25rem;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1200px) {
   .desktop-menu {
     display: flex;
   }
