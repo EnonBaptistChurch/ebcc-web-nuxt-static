@@ -11,15 +11,16 @@
         <DesktopNav />
         <MobileMenuButton
           :mobile-menu-open="mobileMenuOpen"
-          :toggleMenu="toggleMobileMenu" />
+          :toggle-menu="toggleMobileMenu"
+        />
       </div>
     </div>
-      <MobileMenu
-          :mobileMenuOpen="mobileMenuOpen"
-          :mobileSubmenuOpen="mobileSubmenuOpen"
-          :toggleMobileSubmenu="toggleMobileSubmenu"
-          :closeMobileMenu="closeMobileMenu"
-        />
+    <MobileMenu
+      :mobile-menu-open="mobileMenuOpen"
+      :mobile-submenu-open="mobileSubmenuOpen"
+      :toggle-mobile-submenu="toggleMobileSubmenu"
+      :close-mobile-menu="closeMobileMenu"
+    />
   </nav>
 </template>
 
@@ -33,17 +34,16 @@ import MobileMenu from './MobileMenu.vue'
 const mobileMenuOpen = ref(false)
 const mobileSubmenuOpen = ref<string | null>(null)
 
-
 function toggleMobileMenu() {
-  mobileMenuOpen.value = !mobileMenuOpen.value;
-  if(!mobileMenuOpen.value) {
+  mobileMenuOpen.value = !mobileMenuOpen.value
+  if (!mobileMenuOpen.value) {
     mobileSubmenuOpen.value = null
   }
 }
+
 const closeMobileMenu = () => {
   mobileMenuOpen.value = false
   mobileSubmenuOpen.value = null
-   
 }
 
 const toggleMobileSubmenu = (title: string) => {
@@ -53,39 +53,30 @@ const toggleMobileSubmenu = (title: string) => {
 
 <style scoped>
 nav {
- --nav-bar-bg-color: #84c4f4;
-    --nav-text-color: #333;  /* Use this consistently */
-    --nav-bar-hover-color: #125a83;
-    --mobile-bg: #ffff;
-    --submenu-bg: #ffffff;
-    --submenu-text: #333;
-    --submenu-hover: #f3f4f6;
-    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --nav-bar-bg-color: #84c4f4;
+  --nav-text-color: #333;
+  --nav-bar-hover-color: #125a83;
+  --mobile-bg: #fff;
+  --submenu-bg: #fff;
+  --submenu-text: #333;
+  --submenu-hover: #f3f4f6;
+  --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
+
 @font-face {
   font-family: 'Inter';
-  src: url('/fonts/Inter_Tight/static/InterTight-Regular.ttf') format('truetype'), 
+  src: url('/fonts/Inter_Tight/static/InterTight-Regular.ttf') format('truetype'),
        url('/fonts/Inter_Tight/static/InterTight-Black.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
- }
+}
 
 .navbar {
   background-color: var(--nav-bar-bg-color);
-  /* glossy background effect 
-  background: linear-gradient(90deg,  var(--nav-bar-bg-color),#fff, var(--nav-bar-bg-color));
-  background-size: 300% 300%;
-  animation: gradientShift 15s ease infinite; */
   color: #1f2937;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
-
-/* @keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-} */
 
 .navbar-container {
   margin: 0 auto;
@@ -116,9 +107,5 @@ nav {
   }
 }
 
-
-
-
-
-
+/* Desktop/mobile visibility is owned by DesktopNav, MobileMenuButton and MobileMenu. */
 </style>

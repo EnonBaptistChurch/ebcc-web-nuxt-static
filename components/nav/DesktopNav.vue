@@ -1,28 +1,25 @@
 <script setup lang="ts">
-import navItems from '../../data/NavigationLinks' 
+import { ref, onBeforeUnmount } from 'vue'
+import navItems from '../../data/NavigationLinks'
 import type { NavItem } from '../../types/NavItem'
-import { ref } from 'vue'
-let leaveTimer: NodeJS.Timeout | null = null
+
+let leaveTimer: ReturnType<typeof setTimeout> | null = null
 const activeSubmenu = ref<string | null>(null)
 
-const props = defineProps({
-  onCloseSubmenu: Function
-})
-
-const handleMouseEnter = (item: NavItem) => {
+const clearLeaveTimer = () => {
   if (leaveTimer) {
     clearTimeout(leaveTimer)
     leaveTimer = null
   }
+}
 
-  if (item.submenu) {
-    activeSubmenu.value = item.title
-  } else {
-    activeSubmenu.value = null 
-  }
+const handleMouseEnter = (item: NavItem) => {
+  clearLeaveTimer()
+  activeSubmenu.value = item.submenu ? item.title : null
 }
 
 const handleMouseLeave = () => {
+  clearLeaveTimer()
   leaveTimer = setTimeout(() => {
     activeSubmenu.value = null
   }, 150)
@@ -30,14 +27,12 @@ const handleMouseLeave = () => {
 
 const closeSubmenu = () => {
   activeSubmenu.value = null
-  if (leaveTimer) {
-    clearTimeout(leaveTimer)
-    leaveTimer = null
-  }
+  clearLeaveTimer()
 }
-const isActive = (title: string) => {
-  return activeSubmenu.value === title
-}
+
+const isActive = (title: string) => activeSubmenu.value === title
+
+onBeforeUnmount(clearLeaveTimer)
 </script>
 
 <template>
@@ -49,32 +44,25 @@ const isActive = (title: string) => {
       @mouseenter="handleMouseEnter(item)"
       @mouseleave="handleMouseLeave"
     >
-      <NuxtLink 
-        :to="item.link"
-        prefetch
-        class="nav-link"
-      >
-      <div class="dropdown">
-      <div class="dropdown-menu-item">
-        {{ item.title }}
-        </div>
-        <svg
-          v-if="item.submenu"
-          :class="['navdesktop-icon', { 'navdesktop-icon-rotated': activeSubmenu === item.title }]"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-        </svg>
+      <NuxtLink :to="item.link" prefetch class="nav-link">
+        <div class="dropdown">
+          <div class="dropdown-menu-item">
+            {{ item.title }}
+          </div>
+          <svg
+            v-if="item.submenu"
+            :class="['navdesktop-icon', { 'navdesktop-icon-rotated': isActive(item.title) }]"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
         </div>
       </NuxtLink>
 
-      <div 
-        v-if="item.submenu && isActive(item.title)"
-        class="submenu"
-      >
+      <div v-if="item.submenu && isActive(item.title)" class="submenu">
         <NuxtLink
           v-for="subitem in item.submenu"
           :key="subitem.title"
@@ -93,36 +81,31 @@ const isActive = (title: string) => {
 <style scoped>
 .dropdown {
   display: flex;
+  align-items: center;
   gap: 0.25rem;
-}
-.dropdown-menu-item {
-  padding-bottom: 0.25rem;
-}
-.dropdown svg{
-  padding-bottom: 2px;
 }
 
 .navdesktop-icon {
   width: 14px;
   height: 14px;
+  flex-shrink: 0;
   transition: transform 0.3s ease;
-  margin-top: 0.25rem;
 }
 
 .navdesktop-icon-rotated {
   transform: rotate(180deg);
 }
 
-/* Desktop Menu */
+/* Desktop menu: hidden by default, shown at 1200px+ (must match MobileMenuButton and MobileMenu) */
 .desktop-menu {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 0.25rem;
 }
 
-@media (min-width: 1200px) {
+@media (max-width: 1199.98px) {
   .desktop-menu {
-    display: flex;
+    display: none;
   }
 }
 
@@ -132,7 +115,7 @@ const isActive = (title: string) => {
 
 .nav-link {
   display: inline-block;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 0.5rem 0.5rem;
   border-radius: 0.375rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -165,7 +148,6 @@ const isActive = (title: string) => {
   font-size: 0.875rem;
   color: #1f2937;
   text-decoration: none;
-  transition: background-color 0.3s;
   transition: all 0.3s ease;
 }
 
