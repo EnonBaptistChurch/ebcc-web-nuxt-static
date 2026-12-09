@@ -125,7 +125,7 @@ function onSeek(e: Event) {
                 @input="onSeek"
               />
               <span  class="recent-sermons__duration">
-                {{ latest.parsedSnippet.duration }}
+                {{ latest.parsedSnippet?.duration }}
               </span>
               </div>
               <NuxtLink to="/sermons/" class="recent-sermons__all">
