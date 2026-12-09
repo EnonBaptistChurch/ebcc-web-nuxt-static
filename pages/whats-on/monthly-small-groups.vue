@@ -50,12 +50,12 @@ import FormerBooksCarousel from '../../components/widgets/FormerBooksCarousel.vu
 import { smallGroupBooks } from '../../data/smallGroupBooks';
 import { useHead } from 'nuxt/app';
 useHead({
-  title: 'Bible Study | Enon Baptist Church',
+  title: 'Monthly Small Groups | Enon Baptist Church',
   meta: [
     {
       name: 'description',
       content:
-        'Join us for Bible Study at Enon to explore and study God’s Word together, and engage in prayer for our church and the whole world.',
+        'Join us for Monthly Small Groups at Enon to explore and study God’s Word together.',
     }
   ]
 })
