@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { useEvents, formatDay, formatTime } from '~/composables/useEvents' // adjust path
 
 const props = withDefaults(defineProps<{ weeks?: number; moreWeeks?: number }>(), {
@@ -14,74 +14,6 @@ const short = computed(() => within(props.weeks * 7))
 const long = computed(() => within(props.moreWeeks * 7))
 const shown = computed(() => (expanded.value ? long.value : short.value))
 const hasMore = computed(() => long.value.length > short.value.length)
-
-const CALENDAR_FEEDS: Record<string, string> = {
-    'first-steps': 'First Steps',
-    'discoverers': 'Discoverers',
-    'coffee-morning': 'Coffee Morning',
-}
-
-// Same value on server and client, so no hydration mismatch
-const host = useRequestURL().host || 'enonbaptistchatham.org.uk'
-
-interface CalendarOption {
-    label: string
-    url: string
-    hint?: string
-}
-
-// Add more options here later (e.g. "This session only") and they appear in the dropdown
-const getCalendarOptions = (title: string): CalendarOption[] => {
-    const lowerTitle = title.toLowerCase()
-    const match = Object.entries(CALENDAR_FEEDS).find(([, keyword]) =>
-        lowerTitle.includes(keyword.toLowerCase())
-    )
-    if (!match) return []
-    const slug = match[0]
-    const webcal = `webcal://${host}/calendar/${slug}.ics`
-    return [
-        {
-            label: 'All sessions – Apple / Outlook',
-            url: webcal,
-            hint: 'Subscribes and keeps the calendar up to date',
-        },
-        {
-            label: 'All sessions – Google Calendar',
-            url: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,
-            hint: 'Subscribes in Google Calendar and keeps it up to date',
-        },
-        {
-            label: 'All sessions – download (.ics)',
-            url: `https://${host}/calendar/${slug}.ics`,
-            hint: 'One-off download, does not update automatically',
-        },
-    ]
-}
-
-const rows = computed(() =>
-    shown.value.map((e) => ({ ...e, calendarOptions: getCalendarOptions(e.title) }))
-)
-
-// Only one dropdown open at a time
-const openKey = ref<string | null>(null)
-const toggle = (key: string) => {
-    openKey.value = openKey.value === key ? null : key
-}
-const close = () => {
-    openKey.value = null
-}
-const onKeydown = (ev: KeyboardEvent) => {
-    if (ev.key === 'Escape') close()
-}
-
-onMounted(() => {
-    document.addEventListener('click', close)
-    document.addEventListener('keydown', onKeydown)
-})
-onBeforeUnmount(() => {
-    document.removeEventListener('click', close)
-    document.removeEventListener('keydown', onKeydown)
-})
 </script>
 
 <template>
@@ -94,11 +26,10 @@ onBeforeUnmount(() => {
                         <th scope="col">Date</th>
                         <th scope="col">Time</th>
                         <th scope="col">What's on</th>
-                        <th scope="col">Calendar</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="e in rows" :key="e.key" :class="{ today: e.date === now.date }">
+                    <tr v-for="e in shown" :key="e.key" :class="{ today: e.date === now.date }">
                         <td class="col-date">{{ formatDay(e.date, now.date) }}</td>
                         <td class="col-time">
                             {{ formatTime(e.time) }}<template v-if="e.end"> – {{ formatTime(e.end) }}</template>
@@ -109,28 +40,9 @@ onBeforeUnmount(() => {
                             <span v-if="e.audience" class="audience">{{ e.audience }}</span>
                             <span v-if="e.detail" class="detail">{{ e.detail }}</span>
                         </td>
-                        <td class="col-calendar">
-                            <div v-if="e.calendarOptions.length" class="calendar-menu">
-                                <button
-                                    type="button"
-                                    class="calendar-toggle"
-                                    aria-haspopup="true"
-                                    :aria-expanded="openKey === e.key"
-                                    :aria-label="`Add ${e.title} to your calendar`"
-                                    @click.stop="toggle(e.key)"
-                                >
-                                    Add to calendar
-                                </button>
-                                <ul v-if="openKey === e.key" class="calendar-list">
-                                    <li v-for="o in e.calendarOptions" :key="o.url">
-                                        <a :href="o.url" :title="o.hint" @click="close">{{ o.label }}</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
                     </tr>
-                    <tr v-if="!rows.length">
-                        <td class="empty" colspan="4">Nothing coming up just now. Please check back soon.</td>
+                    <tr v-if="!shown.length">
+                        <td class="empty" colspan="3">Nothing coming up just now. Please check back soon.</td>
                     </tr>
                 </tbody>
             </table>
@@ -160,7 +72,6 @@ onBeforeUnmount(() => {
     white-space: nowrap;
 }
 
-/* No overflow clipping here, otherwise the dropdown menu would be cut off */
 .table-wrap {
     border-radius: 1rem;
     background: #fff;
@@ -196,8 +107,7 @@ onBeforeUnmount(() => {
     white-space: nowrap;
 }
 
-.col-time,
-.col-calendar {
+.col-time {
     white-space: nowrap;
 }
 
@@ -226,65 +136,6 @@ onBeforeUnmount(() => {
     margin-left: 0.5rem;
     color: var(--muted);
     font-size: 0.9rem;
-}
-
-/* Calendar dropdown */
-.calendar-menu {
-    position: relative;
-    display: inline-block;
-}
-
-.calendar-toggle {
-    padding: 0.1rem 0.6rem;
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--accent);
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.calendar-toggle::after {
-    content: ' ▾';
-}
-
-.calendar-toggle:hover,
-.calendar-toggle:focus-visible,
-.calendar-toggle[aria-expanded='true'] {
-    background: var(--accent);
-    color: #fff;
-}
-
-.calendar-list {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 10;
-    min-width: 10rem;
-    margin: 0.35rem 0 0;
-    padding: 0.35rem;
-    list-style: none;
-    background: #fff;
-    border-radius: 0.75rem;
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
-}
-
-.calendar-list a {
-    display: block;
-    padding: 0.45rem 0.75rem;
-    border-radius: 0.5rem;
-    color: inherit;
-    font-size: 0.9rem;
-    text-decoration: none;
-}
-
-.calendar-list a:hover,
-.calendar-list a:focus-visible {
-    background: rgb(26 74 110 / 0.1);
-    color: var(--accent);
 }
 
 .empty {
@@ -330,7 +181,7 @@ onBeforeUnmount(() => {
         grid-template-columns: 1fr auto;
         grid-template-areas:
             'date time'
-            'what sub';
+            'what what';
         gap: 0.15rem 1rem;
         padding: 0.8rem 1.25rem;
     }
@@ -351,22 +202,6 @@ onBeforeUnmount(() => {
 
     .col-what {
         grid-area: what;
-    }
-
-    /* Bottom-right corner, lined up with the last line of the event */
-    .col-calendar {
-        grid-area: sub;
-        align-self: end;
-        justify-self: end;
-    }
-
-    /* No calendar dropdown: drop the cell and let the event use the full width */
-    .col-calendar:empty {
-        display: none;
-    }
-
-    .events tbody tr:not(:has(.calendar-menu)) .col-what {
-        grid-column: 1 / -1;
     }
 
     .col-what > a,
