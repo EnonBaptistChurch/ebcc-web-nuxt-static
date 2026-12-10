@@ -72,6 +72,24 @@
               </label>
             </div>
           </div>
+
+          <!-- Duration dropdown -->
+          <div v-if="hasDurationRange" class="checkbox-group">
+            <button class="dropdown-toggle" @click="durationOpen = !durationOpen">
+              <span class="checkbox-label">
+                Duration
+                <span v-if="durationActive" class="active-badge">1</span>
+              </span>
+              <span class="chevron" :class="{ open: durationOpen }">&#8250;</span>
+            </button>
+            <div v-if="durationOpen" class="duration-panel">
+              <DurationRangeSlider
+                v-model="durationRange"
+                :bounds="durationBounds"
+                :step="DURATION_ROUND_TO"
+              />
+            </div>
+          </div>
         </div>
 
         <!-- Active filter chips -->
@@ -100,6 +118,13 @@
               @click="selectedBooks = selectedBooks.filter(b => b !== book)"
             >
               {{ book }} <span>&times;</span>
+            </button>
+            <button
+              v-if="durationActive"
+              class="filter-chip"
+              @click="resetDuration"
+            >
+              {{ durationRange[0] }}–{{ durationRange[1] }} min <span>&times;</span>
             </button>
           </div>
           <button @click="clearFilters" class="clear-all">Clear all</button>
@@ -132,6 +157,7 @@
 import { ref, computed } from 'vue'
 import type { PodcastItem } from '@/types/SermonPodcasts'
 import SermonsRssFeedSermonCardComponent from './RssFeedSermonCardComponent.vue'
+import DurationRangeSlider from './DurationRangeSlider.vue'
 import { useAudioPlayer } from '../../composables/useAudioPlayer'
 import { BIBLE_BOOKS } from '../../composables/useScriptureParser'
 
@@ -151,10 +177,73 @@ const increment = 10
 const speakersOpen = ref(false)
 const seriesOpen = ref(false)
 const booksOpen = ref(false)
+const durationOpen = ref(false)
 const filtersOpen = ref(false)
 
+// --- Duration -------------------------------------------------------------
+
+const DURATION_PADDING = 3   // minutes added beyond the shortest/longest sermon
+const DURATION_ROUND_TO = 5  // bounds snap to multiples of this (also the slider step)
+
+// Accepts seconds (number or "1830") or "MM:SS" / "HH:MM:SS"
+const toMinutes = (d: unknown): number | null => {
+  if (d == null || d === '') return null
+  const parts = String(d).split(':').map(Number)
+  if (parts.some(Number.isNaN)) return null
+  let seconds: number
+  if (parts.length === 1) seconds = parts[0]
+  else if (parts.length === 2) seconds = parts[0] * 60 + parts[1]
+  else seconds = parts[0] * 3600 + parts[1] * 60 + parts[2]
+  return seconds / 60
+}
+
+// Change this line if duration lives elsewhere (e.g. ep.itunes?.duration)
+const episodeMinutes = (ep: PodcastItem) => {
+  const e = ep as any
+  return toMinutes(
+    e.duration ??
+    e.itunes?.duration ??
+    e.itunesDuration ??
+    e['itunes:duration'] ??
+    e.parsedSnippet?.duration
+  )
+}
+
+// Shortest sermon minus a few minutes, longest plus a few, rounded to a clean number
+const durationBounds = computed<[number, number]>(() => {
+  const mins = props.episodes
+    .map(episodeMinutes)
+    .filter((m): m is number => m !== null)
+  if (!mins.length) return [0, 0]
+
+  const lo = Math.floor((Math.min(...mins) - DURATION_PADDING) / DURATION_ROUND_TO) * DURATION_ROUND_TO
+  const hi = Math.ceil((Math.max(...mins) + DURATION_PADDING) / DURATION_ROUND_TO) * DURATION_ROUND_TO
+  return [Math.max(0, lo), hi]
+})
+
+const hasDurationRange = computed(() => durationBounds.value[1] >= durationBounds.value[0])
+
+const durationRange = ref<[number, number]>([...durationBounds.value])
+
+const durationActive = computed(
+  () =>
+    hasDurationRange.value &&
+    (durationRange.value[0] > durationBounds.value[0] ||
+      durationRange.value[1] < durationBounds.value[1]),
+)
+
+const resetDuration = () => {
+  durationRange.value = [...durationBounds.value]
+}
+
+// --- Filters --------------------------------------------------------------
+
 const activeFilterCount = computed(
-  () => selectedSpeakers.value.length + selectedSeries.value.length + selectedBooks.value.length,
+  () =>
+    selectedSpeakers.value.length +
+    selectedSeries.value.length +
+    selectedBooks.value.length +
+    (durationActive.value ? 1 : 0),
 )
 
 const distinctSpeakers = computed(() => {
@@ -195,6 +284,7 @@ const distinctBooks = computed(() => {
 // Every episode that matches the search box and filters (before paging)
 const matchingEpisodes = computed(() => {
   const query = searchQuery.value.toLowerCase().trim()
+  const [minDur, maxDur] = durationRange.value
   return props.episodes.filter(ep => {
     const matchesQuery = query
       ? ep.title.toLowerCase().includes(query) ||
@@ -211,7 +301,10 @@ const matchingEpisodes = computed(() => {
     const matchesBooks = selectedBooks.value.length
       ? selectedBooks.value.some(book => ep.parsedSnippet?.booksUsed?.includes(book))
       : true
-    return matchesQuery && matchesSpeaker && matchesSeries && matchesBooks
+    // Episodes with no duration are kept so feed gaps don't hide sermons
+    const mins = episodeMinutes(ep)
+    const matchesDuration = !durationActive.value || mins === null || (mins >= minDur && mins <= maxDur)
+    return matchesQuery && matchesSpeaker && matchesSeries && matchesBooks && matchesDuration
   })
 })
 
@@ -235,6 +328,7 @@ const clearFilters = () => {
   selectedSpeakers.value = []
   selectedSeries.value = []
   selectedBooks.value = []
+  resetDuration()
   visibleCount.value = 10
 }
 </script>
@@ -350,6 +444,15 @@ const clearFilters = () => {
   font-size: 0.9rem;
   cursor: pointer;
   user-select: none;
+}
+
+/* Matches the look of .checkbox-items, but no scroll cap */
+.duration-panel {
+  padding: 0.75rem 0.75rem 0.25rem;
+  border: 1px solid #ddd;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  background: #fafafa;
 }
 
 .active-filters {
