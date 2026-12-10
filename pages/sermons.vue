@@ -35,9 +35,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import SermonWidget from '../components/sermons/SermonWidget.vue'
 import RssFeedSermonsComponent from '../components/sermons/RssFeedSermonsComponent.vue'
+import DurationRangeSlider from '../components/sermons/DurationRangeSlider.vue'
 import AudioPlayerWidget from '../components/widgets/AudioPlayerWidget.vue'
 import type { PodcastItem } from '~/types/SermonPodcasts'
 import { useHead } from 'nuxt/app'
@@ -109,6 +110,11 @@ const choosePodcast = (item: PodcastItem) => {
   padding-bottom: 0.5rem;
   font-size: 1.125rem;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.no-results {
+  color: #555;
+  font-style: italic;
 }
 
 @media (max-width: 480px) {
