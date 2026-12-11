@@ -18,13 +18,16 @@
     <div v-else class="layout">
       <div class="player-col">
         <AudioPlayerWidget :src="chosenPodcast" :player="audioPlayer" />
+        <SermonFilters :filters="filters" />
       </div>
 
       <section class="sermon-list" aria-labelledby="all-sermons-heading">
         <h2 id="all-sermons-heading" class="list-heading">All sermons</h2>
 
+        <SermonSearch :filters="filters" />
+
         <RssFeedSermonsComponent
-          :episodes="podcast.items"
+          :episodes="matchingEpisodes"
           :choose-podcast="choosePodcast"
           :chosen-podcast="chosenPodcast"
           :player="audioPlayer"
@@ -35,14 +38,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import SermonWidget from '../components/sermons/SermonWidget.vue'
 import RssFeedSermonsComponent from '../components/sermons/RssFeedSermonsComponent.vue'
-import DurationRangeSlider from '../components/sermons/DurationRangeSlider.vue'
+import SermonFilters from '../components/sermons/SermonFilters.vue'
+import SermonSearch from '../components/sermons/SermonSearch.vue'
 import AudioPlayerWidget from '../components/widgets/AudioPlayerWidget.vue'
 import type { PodcastItem } from '~/types/SermonPodcasts'
 import { useHead } from 'nuxt/app'
 import { useAudioPlayer } from '../composables/useAudioPlayer'
+import { useSermonFilters } from '../composables/useSermonFilters'
 import sermonsData from '../data/sermons.json'
 
 useHead({
@@ -59,6 +64,10 @@ const podcast = sermonsData as any
 const hasSermons = podcast?.items?.length > 0
 const audioPlayer = useAudioPlayer()
 const chosenPodcast = ref<PodcastItem | null>(hasSermons ? podcast.items[0] : null)
+
+// One shared filter state: the filters sit under the player, the search and chips sit above the cards
+const filters = useSermonFilters(() => podcast.items)
+const { matchingEpisodes } = filters
 
 const choosePodcast = (item: PodcastItem) => {
   chosenPodcast.value = item
@@ -92,6 +101,7 @@ const choosePodcast = (item: PodcastItem) => {
 
 .page-header h1 {
   margin: 0;
+  font-size: 1.75rem;
 }
 
 .intro {
@@ -99,6 +109,16 @@ const choosePodcast = (item: PodcastItem) => {
   margin: 0.75rem auto 0;
   line-height: 1.5;
   color: #555;
+}
+
+/* Safety net: the player column can never scroll sideways */
+.player-col {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.player-col :deep(.audio-player) {
+  box-sizing: border-box;
 }
 
 .sermon-list {
@@ -112,11 +132,6 @@ const choosePodcast = (item: PodcastItem) => {
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-.no-results {
-  color: #555;
-  font-style: italic;
-}
-
 @media (max-width: 480px) {
   .sermons-page {
     padding: 1.25rem 0.75rem 2rem;
@@ -127,7 +142,7 @@ const choosePodcast = (item: PodcastItem) => {
   }
 }
 
-/* Desktop: player pinned on the left, sermon list on the right */
+/* Desktop: player + filters pinned on the left, search and sermon list on the right */
 @media (min-width: 1024px) {
   .sermons-page {
     max-width: 1120px;
@@ -139,7 +154,7 @@ const choosePodcast = (item: PodcastItem) => {
   }
 
   .page-header h1 {
-    font-size: 2.5rem;
+    font-size: 2.1rem;
   }
 
   .intro {
@@ -156,6 +171,9 @@ const choosePodcast = (item: PodcastItem) => {
   .player-col {
     position: sticky;
     top: 1.5rem;
+    /* open filter dropdowns can make the column tall, so let it scroll vertically */
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
   }
 
   .player-col :deep(.audio-player) {
