@@ -1,7 +1,16 @@
 <template>
   <article class="card" :class="{ chosen: chosenPodcast }">
+    <span class="duration">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.1.8-1.3-4.5-2.7V7z"
+        />
+      </svg>
+      {{ episode.itunes.duration }}
+    </span>
+
     <div class="main">
-      <!-- Thumbnail + play button -->
       <button
         type="button"
         class="thumbnail"
@@ -10,115 +19,85 @@
       >
         <img :src="episode.itunes.image" alt="" loading="lazy" />
         <span class="play-button" :class="{ active: isPlayingThis }">
-          <PauseIcon v-if="isPlayingThis" width="16" height="16" fill="#ffffff" />
-          <PlayIcon v-else width="16" height="16" fill="#ffffff" />
+          <component :is="isPlayingThis ? PauseIcon : PlayIcon" width="16" height="16" fill="#fff" />
         </span>
       </button>
 
-      <!-- Info -->
-      <div class="info" v-if="snippet">
-        <h2 class="card-title" :title="snippet.title">
-          {{ displayTitle }}
-        </h2>
+      <div class="info">
+        <template v-if="snippet">
+          <h2 class="card-title" :title="snippet.title">{{ displayTitle }}</h2>
+          <p v-if="snippet.passage" class="card-passage">{{ snippet.passage }}</p>
 
-        <!-- Passage -->
-        <p v-if="snippet.passage" class="card-passage">
-          {{ snippet.passage }}
-        </p>
+          <p class="card-speaker">
+            <img
+              v-if="speakerAvatar"
+              :src="speakerAvatar"
+              :alt="snippet.speaker.name"
+              class="avatar"
+              width="28"
+              height="28"
+              loading="lazy"
+            />
+            <span>{{ snippet.speaker.name }}</span>
+            <button
+              v-if="snippet.speaker.information"
+              type="button"
+              class="speaker-info"
+              aria-label="Speaker information"
+              :aria-expanded="activeInfo"
+              @click.stop="activeInfo = !activeInfo"
+              @keydown.esc="activeInfo = false"
+              @blur="activeInfo = false"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm1 13h-2v-8h2v8z"
+                />
+              </svg>
+              <span v-if="activeInfo" class="tooltip" role="tooltip">
+                {{ snippet.speaker.information }}
+              </span>
+            </button>
+          </p>
 
-        <!-- Speaker -->
-        <p class="card-speaker">
-          <img v-if="snippet.speaker.name == 'Pastor Paul Relf'"
-        src="/images/leaders/PR-8258-320.webp"
-        alt="Pastor Paul Relf"
-        class="pastor-message__avatar"
-        width="44"
-        height="44"
-        loading="lazy"
-      />
-          {{ snippet.speaker.name }}
-          <span
-            v-if="snippet.speaker.information"
-            class="speaker-info"
-            role="button"
-            tabindex="0"
-            aria-label="Speaker information"
-            :aria-expanded="activeInfo"
-            @click.stop="toggleInfo"
-            @keydown.enter.prevent="toggleInfo"
-            @keydown.space.prevent="toggleInfo"
-            @keydown.esc="activeInfo = false"
-            @blur="activeInfo = false"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm1 13h-2v-8h2v8z"
-                fill="currentColor"
-              />
-            </svg>
-            <span v-if="activeInfo" class="tooltip" role="tooltip">
-              {{ snippet.speaker.information }}
-            </span>
-          </span>
-        </p>
+          <p class="meta">
+            {{ getUkDateString(snippet.formattedDate) }}
+            <template v-if="snippet.service"> · {{ snippet.service }}</template>
+          </p>
 
-        <!-- Date / service -->
-        <p class="info-row">
-          <span class="card-date">{{ getUkDateString(snippet.formattedDate) }}</span>
-          <template v-if="snippet.service">
-            <span class="dot" aria-hidden="true">•</span>
-            <span class="card-service">{{ snippet.service }}</span>
-          </template>
-        </p>
-      </div>
+          <ul v-if="seriesList.length" class="tags" aria-label="Series">
+            <li v-for="s in seriesList" :key="s" class="tag">{{ s }}</li>
+          </ul>
+        </template>
 
-      <!-- Fallback when the snippet couldn't be parsed -->
-      <div class="info" v-else>
-        <h2 class="card-title">{{ episode.title }}</h2>
+        <h2 v-else class="card-title">{{ episode.title }}</h2>
       </div>
     </div>
 
-    <!-- Series chips -->
-    <ul v-if="seriesList.length" class="series-list" aria-label="Series">
-      <li v-for="s in seriesList" :key="s" class="series-chip">{{ s }}</li>
-    </ul>
-
-    <!-- Footer -->
-    <footer class="bottom">
-      <span class="card-duration">
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.1.8-1.3-4.5-2.7V7z"
-          />
-        </svg>
-        {{ episode.itunes.duration }}
-      </span>
-
-      <a
-        :href="episode.link"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="spotify-logo"
-        aria-label="Listen on Spotify"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512" aria-hidden="true">
-          <path
-            fill="#1ed760"
-            d="M248 8C111.1 8 0 119.1 0 256s111.1 248 248 248 248-111.1 248-248S384.9 8 248 8Z"
-          />
-          <path
-            d="M406.6 231.1c-5.2 0-8.4-1.3-12.9-3.9-71.2-42.5-198.5-52.7-280.9-29.7-3.6 1-8.1 2.6-12.9 2.6-13.2 0-23.3-10.3-23.3-23.6 0-13.6 8.4-21.3 17.4-23.9 35.2-10.3 74.6-15.2 117.5-15.2 73 0 149.5 15.2 205.4 47.8 7.8 4.5 12.9 10.7 12.9 22.6 0 13.6-11 23.3-23.2 23.3zm-31 76.2c-5.2 0-8.7-2.3-12.3-4.2-62.5-37-155.7-51.9-238.6-29.4-4.8 1.3-7.4 2.6-11.9 2.6-10.7 0-19.4-8.7-19.4-19.4s5.2-17.8 15.5-20.7c27.8-7.8 56.2-13.6 97.8-13.6 64.9 0 127.6 16.1 177 45.5 8.1 4.8 11.3 11 11.3 19.7-.1 10.8-8.5 19.5-19.4 19.5zm-26.9 65.6c-4.2 0-6.8-1.3-10.7-3.6-62.4-37.6-135-39.2-206.7-24.5-3.9 1-9 2.6-11.9 2.6-9.7 0-15.8-7.7-15.8-15.8 0-10.3 6.1-15.2 13.6-16.8 81.9-18.1 165.6-16.5 237 26.2 6.1 3.9 9.7 7.4 9.7 16.5s-7.1 15.4-15.2 15.4z"
-          />
-        </svg>
-      </a>
-    </footer>
+    <a
+      :href="episode.link"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="spotify-logo"
+      aria-label="Listen on Spotify"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512" aria-hidden="true">
+        <path
+          fill="#1ed760"
+          d="M248 8C111.1 8 0 119.1 0 256s111.1 248 248 248 248-111.1 248-248S384.9 8 248 8Z"
+        />
+        <path
+          d="M406.6 231.1c-5.2 0-8.4-1.3-12.9-3.9-71.2-42.5-198.5-52.7-280.9-29.7-3.6 1-8.1 2.6-12.9 2.6-13.2 0-23.3-10.3-23.3-23.6 0-13.6 8.4-21.3 17.4-23.9 35.2-10.3 74.6-15.2 117.5-15.2 73 0 149.5 15.2 205.4 47.8 7.8 4.5 12.9 10.7 12.9 22.6 0 13.6-11 23.3-23.2 23.3zm-31 76.2c-5.2 0-8.7-2.3-12.3-4.2-62.5-37-155.7-51.9-238.6-29.4-4.8 1.3-7.4 2.6-11.9 2.6-10.7 0-19.4-8.7-19.4-19.4s5.2-17.8 15.5-20.7c27.8-7.8 56.2-13.6 97.8-13.6 64.9 0 127.6 16.1 177 45.5 8.1 4.8 11.3 11 11.3 19.7-.1 10.8-8.5 19.5-19.4 19.5zm-26.9 65.6c-4.2 0-6.8-1.3-10.7-3.6-62.4-37.6-135-39.2-206.7-24.5-3.9 1-9 2.6-11.9 2.6-9.7 0-15.8-7.7-15.8-15.8 0-10.3 6.1-15.2 13.6-16.8 81.9-18.1 165.6-16.5 237 26.2 6.1 3.9 9.7 7.4 9.7 16.5s-7.1 15.4-15.2 15.4z"
+        />
+      </svg>
+    </a>
   </article>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { PodcastItem } from '@/types/SermonPodcasts'
+import type { PodcastItem } from '~/types/SermonPodcasts'
 import PlayIcon from '../widgets/audio/icons/PlayIcon.vue'
 import PauseIcon from '../widgets/audio/icons/PauseIcon.vue'
 import { getUkDateString } from '../../composables/useDateToText'
@@ -131,6 +110,10 @@ const props = defineProps<{
   player: ReturnType<typeof useAudioPlayer>
 }>()
 
+const SPEAKER_AVATARS: Record<string, string> = {
+  'Pastor Paul Relf': '/images/leaders/PR-8258-320.webp',
+}
+
 const activeInfo = ref(false)
 
 const snippet = computed(() => props.episode.parsedSnippet)
@@ -140,6 +123,8 @@ const displayTitle = computed(
   () => snippet.value?.condensedTitle?.trim() || snippet.value?.title || props.episode.title,
 )
 
+const speakerAvatar = computed(() => SPEAKER_AVATARS[snippet.value?.speaker.name ?? ''])
+
 const seriesList = computed<string[]>(() => {
   const s = snippet.value?.series
   return Array.isArray(s) ? s.filter(Boolean) : []
@@ -147,41 +132,33 @@ const seriesList = computed<string[]>(() => {
 
 const isPlayingThis = computed(() => props.chosenPodcast && props.player.isPlaying.value)
 
-function toggleInfo() {
-  activeInfo.value = !activeInfo.value
-}
-
-const play = (episode: PodcastItem) => {
+function play(episode: PodcastItem) {
   props.player.setInitialStart(true)
-
-  if (!props.chosenPodcast) {
-    props.choosePodcast(episode)
-  } else {
-    props.player.togglePlay()
-  }
+  if (!props.chosenPodcast) props.choosePodcast(episode)
+  else props.player.togglePlay()
 }
 </script>
 
 <style scoped>
 .card {
+  --accent: #6b64c7;
+  --muted: #6b6b76;
+
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+  padding: 0.85rem;
   background: #fff;
   border: 1px solid #e5e5ea;
   border-radius: 12px;
-  padding: 0.85rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   transition:
-    transform 0.2s ease,
     box-shadow 0.2s ease,
     border-color 0.2s ease;
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
 .card.chosen {
@@ -195,25 +172,37 @@ const play = (episode: PodcastItem) => {
   gap: 0.85rem;
 }
 
+/* Duration (top right) */
+.duration {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: #888;
+}
+
 /* Thumbnail */
 .thumbnail {
   position: relative;
+  flex-shrink: 0;
   width: 84px;
   height: 84px;
-  flex-shrink: 0;
   padding: 0;
   border: 0;
   border-radius: 10px;
   overflow: hidden;
-  cursor: pointer;
   background: #ddd;
+  cursor: pointer;
 }
 
 .thumbnail img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
   transition: transform 0.3s ease;
 }
 
@@ -222,7 +211,7 @@ const play = (episode: PodcastItem) => {
 }
 
 .thumbnail:focus-visible {
-  outline: 3px solid #6b64c7;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -230,20 +219,19 @@ const play = (episode: PodcastItem) => {
   position: absolute;
   inset: 0;
   margin: auto;
+  display: grid;
+  place-items: center;
   width: 34px;
   height: 34px;
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(2px);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   transition: background 0.2s ease;
 }
 
 .thumbnail:hover .play-button,
 .play-button.active {
-  background: #6b64c7;
+  background: var(--accent);
 }
 
 /* Info */
@@ -256,25 +244,24 @@ const play = (episode: PodcastItem) => {
   gap: 0.2rem;
 }
 
+.info p {
+  margin: 0;
+}
+
 .card-title {
   margin: 0;
-  font-size: 1.1rem;
+  padding-right: 5rem; /* keep clear of the duration */
+  font-size: clamp(0.9rem, 2.5vw, 1rem);
   font-weight: 700;
   line-height: 1.25;
   color: #1c1c28;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .card-passage {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin: 0;
-  font-size: 0.85rem;
+  font-size: clamp(0.7rem, 2.5vw, 0.85rem);
   font-weight: 600;
   color: var(--nav-bar-bg-color);
 }
@@ -282,35 +269,60 @@ const play = (episode: PodcastItem) => {
 .card-speaker {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  margin: 0;
-  font-size: 0.95rem;
+  gap: 0.4rem;
+  font-size: clamp(0.75rem, 2.5vw, 0.95rem);
   font-weight: 500;
   color: #444;
 }
 
-.info-row {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #6b6b76;
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3px #e5e7eb;
 }
 
-.dot {
-  margin: 0 0.35rem;
-  opacity: 0.6;
+.meta {
+  padding-right: 2rem; /* keep clear of the Spotify icon */
+  font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+  color: var(--muted);
+}
+
+/* Series tags */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.2rem 0 0;
+  padding: 0 2rem 0 0; /* keep clear of the Spotify icon */
+  list-style: none;
+}
+
+.tag {
+  padding: 0.1rem 0.55rem;
+  font-size: clamp(0.5rem, 2.5vw, 0.75rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: #fff;
+  background: var(--nav-bar-bg-color);
+  border-radius: 999px;
 }
 
 /* Speaker tooltip */
 .speaker-info {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 20px;
   height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   color: #777;
   background: #eee;
-  border-radius: 50%;
   cursor: pointer;
 }
 
@@ -332,47 +344,18 @@ const play = (episode: PodcastItem) => {
   font-size: 0.8rem;
   font-weight: 400;
   line-height: 1.35;
+  text-align: left;
   color: #fff;
   background: #2b2b38;
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-/* Series chips */
-.series-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.8rem;
-  color: #6b6b76;
-}
-
-.series-chip:not(:last-child)::after {
-  content: ';';
-}
-
-/* Footer */
-.bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 0.5rem;
-  border-top: 1px solid #f0f0f3;
-}
-
-.card-duration {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0;
-  font-size: 0.85rem;
-  color: #888;
-}
-
+/* Spotify (bottom right) */
 .spotify-logo {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
   display: flex;
   width: 24px;
   height: 24px;
@@ -381,7 +364,7 @@ const play = (episode: PodcastItem) => {
 
 .spotify-logo:hover,
 .spotify-logo:focus-visible {
-  transform: scale(1.25);
+  transform: scale(1.2);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -390,16 +373,5 @@ const play = (episode: PodcastItem) => {
   .spotify-logo {
     transition: none;
   }
-  .card:hover {
-    transform: none;
-  }
-}
-
-.pastor-message__avatar {
-  width: 35px;
-  height: 35px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e5e7eb;
 }
 </style>
