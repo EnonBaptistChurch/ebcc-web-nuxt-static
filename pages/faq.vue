@@ -6,16 +6,16 @@ import { faqs, type FAQ } from '../data/faqs'
 const ALL = 'All'
 const OTHER = 'Other'
 const categoryOf = (faq: FAQ) => faq.category || OTHER
-
+const filteredFaqs = faqs.filter(faq => faq.verified ?? true)
 const query = ref('')
 const selected = ref(ALL)
 
-const fuse = new Fuse(faqs, { keys: ['question', 'answer', 'keywords'], threshold: 0.4 })
-const categories = [ALL, ...new Set(faqs.map(categoryOf))]
+const fuse = new Fuse(filteredFaqs, { keys: ['question', 'answer', 'keywords'], threshold: 0.4 })
+const categories = [ALL, ...new Set(filteredFaqs.map(categoryOf))]
 
 const matches = computed(() => {
   const term = query.value.trim()
-  return term ? fuse.search(term).map(r => r.item) : faqs
+  return term ? fuse.search(term).map(r => r.item) : filteredFaqs
 })
 
 const visible = computed(() =>
