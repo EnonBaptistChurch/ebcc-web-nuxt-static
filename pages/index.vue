@@ -72,14 +72,12 @@
 
 <script setup lang="ts">
 import { getRunningbannerNotices } from '../data/BannerNotices.ts'
-import ScrollingBanner from '../components/ScrollingBanner.vue'
 import BibleVerseParallaxOverlay from '../components/BibleVerseParallaxOverlay.vue'
 import PromoCards from '../components/widgets/PromoCards.vue'
 import ChurchImage from '../components/ChurchImage.vue'
 import whatsOnOverlay from '../components/whatsOnOverlay.vue'
 import MapWidget from '../components/widgets/MapsWidget.vue'
 import ContactCallout from '../components/contact/ContactCallout.vue'
-import PastorMessageComponent from '../components/PastorMessageComponent.vue'
 
 import RecentSermons from '../components/sermons/RecentSermons.vue'
 
@@ -92,6 +90,41 @@ const services = [
 ]
 
 // Structured JSON-LD data
+const churchSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Church',
+  'name': 'Enon Baptist Church',
+  'description': 'A group of people who meet together to worship God, study the Bible, and share a personal belief in Jesus Christ.',
+  'url': 'https://www.enonbaptistchatham.org.uk',
+  'logo': 'https://www.enonbaptistchatham.org.uk/images/new-logo.ico',
+  'address': {
+    '@type': 'PostalAddress',
+    'streetAddress': 'Skinner Street',
+    'addressLocality': 'Chatham',
+    'postalCode': 'ME4 5RF',
+    'addressCountry': 'GB'
+  },
+  'geo': {
+    '@type': 'GeoCoordinates',
+    'latitude': 51.37861349456109,
+    'longitude': 0.5267082398135957
+  },
+  'openingHoursSpecification': [
+    {
+      '@type': 'OpeningHoursSpecification',
+      'dayOfWeek': 'Sunday',
+      'opens': '11:15',
+      'closes': '12:30'
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      'dayOfWeek': 'Sunday',
+      'opens': '18:30',
+      'closes': '19:30'
+    }
+  ]
+}
+
 useHead({
   link: [
     {
@@ -112,44 +145,13 @@ useHead({
     },
   ],
   script: [
+    // Cast the whole entry: Unhead's script types don't list 'application/ld+json',
+    // which otherwise makes TypeScript pick the wrong overload and reject the body property.
     {
       type: 'application/ld+json',
-      children: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Church',
-        'name': 'Enon Baptist Church',
-        'description': 'A group of people who meet together to worship God, study the Bible, and share a personal belief in Jesus Christ.',
-        'url': 'https://www.enonbaptistchatham.org.uk',
-        'logo': 'https://www.enonbaptistchatham.org.uk/images/new-logo.ico',
-        'address': {
-          '@type': 'PostalAddress',
-          'streetAddress': 'Skinner Street',
-          'addressLocality': 'Chatham',
-          'postalCode': 'ME4 5RF',
-          'addressCountry': 'GB'
-        },
-        'geo': {
-          '@type': 'GeoCoordinates',
-          'latitude': 51.37861349456109,
-          'longitude': 0.5267082398135957
-        },
-        'openingHoursSpecification': [
-          {
-            '@type': 'OpeningHoursSpecification',
-            'dayOfWeek': 'Sunday',
-            'opens': '11:15',
-            'closes': '12:30'
-          },
-          {
-            '@type': 'OpeningHoursSpecification',
-            'dayOfWeek': 'Sunday',
-            'opens': '18:30',
-            'closes': '19:30'
-          }
-        ]
-      })
-    }
-  ]
+      innerHTML: JSON.stringify(churchSchema),
+    } as any,
+  ],
 })
 </script>
 
