@@ -84,7 +84,7 @@
           <strong>Find us:</strong> Skinner Street, Chatham, ME4 5RF
           <div class="low-card">
             <a href="/find-us/">Directions</a>
-            <a href="/whats-on">What’s on at Enon</a>
+            <a href="/whats-on/">What’s on at Enon</a>
             <a href="/contact-us/">Contact us</a>
           </div>
         </div>

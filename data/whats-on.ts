@@ -83,7 +83,7 @@ export const eventCardsData: EventCardItem[] = [
     time: '10.00am – 11.30am',
     title: 'Coffee Morning',
     note: 'every fortnight',
-    additionalLinks: [{ text: 'Contact us for details', url: '/contact-us' }]
+    additionalLinks: [{ text: 'Contact us for details', url: '/contact-us/' }]
   },
   {
     id: 'discoverers',
@@ -93,6 +93,6 @@ export const eventCardsData: EventCardItem[] = [
     url: '/whats-on/youth/',
     note: 'term-time - fortnightly',
     description: 'Youth meeting for 11-16 year olds',
-    additionalLinks: [{ text: 'Contact us for details', url: '/contact-us' }]
+    additionalLinks: [{ text: 'Contact us for details', url: '/contact-us/' }]
   }
 ];
