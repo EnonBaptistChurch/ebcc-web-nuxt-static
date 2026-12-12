@@ -18,7 +18,6 @@ export const aboutSection :NavItem =
     { link: "/about/leaders/", title: "Leadership" },
     { link: "/about/church-history/", title: "Church History" },
     { link: "/about/pastors-message/", title: "Pastor's Message" },
-    { link: "/faq/", title: "FAQs" },
   ],
   submenuOpen: false
 }
