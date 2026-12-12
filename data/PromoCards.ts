@@ -53,7 +53,7 @@ export const cards = [
     image: '/images/bible-320.webp',
     title: 'Sermons',
     description: 'Catch up on all our recent sermons by clicking the link below',
-    link: '/sermons',
+    link: '/sermons/',
     ariaLabel: 'Sermons Image',
     buttonText: 'Listen Now',
     show: true
@@ -71,7 +71,7 @@ export const cards = [
     image: '/images/people/testimonyCard-640.webp',
     title: 'Testimonies',
     description: 'See the stories of how God has worked in the lives of our members',
-    link: '/testimonies',
+    link: '/testimonies/',
     ariaLabel: 'Testimonies',
     buttonText: 'See More',
     show: true

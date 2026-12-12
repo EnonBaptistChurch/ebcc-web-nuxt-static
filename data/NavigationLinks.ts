@@ -3,7 +3,7 @@ import type { NavItem } from '@/types/NavItem';
 export const aboutSection :NavItem =
 {
   title: "About Us",
-  link: "/about",
+  link: "/about/",
   submenu: [
     { link: "/about/what-we-believe/", title: "What We Believe" },
     { link: "/about/leaders/", title: "Leadership" },
@@ -26,7 +26,7 @@ export const whatsonSection: NavItem = {
     { link: "/whats-on/youth/", title: "Discoverers" },
     { link: "/whats-on/first-steps/", title: "First Steps" },
   ],
-  link: "/whats-on",
+  link: "/whats-on/",
   submenuOpen:false
 };
 
@@ -43,16 +43,16 @@ export const whatsaChristianSection: NavItem = {
   const testimonySection: NavItem = {
   title: 'Testimonies',
   submenu: [
-    { link: "/testimonies/graham-trice", title: "Graham Trice" },
-    { link: "/testimonies/georgina-newton", title: "Georgina Newton" },
-    { link: "/testimonies/patrick-nkala", title: "Patrick Nkala" },
-    { link: "/testimonies/simon-asante", title: "Simon Asante" },
+    { link: "/testimonies/graham-trice/", title: "Graham Trice" },
+    { link: "/testimonies/georgina-newton/", title: "Georgina Newton" },
+    { link: "/testimonies/patrick-nkala/", title: "Patrick Nkala" },
+    { link: "/testimonies/simon-asante/", title: "Simon Asante" },
   ],
   link:"/testimonies/",
   submenuOpen:false
 };
 export const linksSection: NavItem ={ 
-  title:"Links", link: "/links/mission-and-christian-organisations",
+  title:"Links", link: "/links/mission-and-christian-organisations/",
   // submenu: [
   //   { link: "/links/mission-and-christian-organisations", title: "Missionary and Christian Organisation" },
   // ],
