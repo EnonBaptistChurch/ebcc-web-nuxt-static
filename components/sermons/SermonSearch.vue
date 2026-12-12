@@ -1,0 +1,134 @@
+<template>
+  <div class="sermon-search">
+    <input
+      v-model="searchQuery"
+      type="text"
+      placeholder="Search sermons..."
+      class="search-input"
+    />
+
+    <!-- Active filter chips, shown under the search bar -->
+    <div v-if="activeFilterCount" class="active-filters">
+      <div class="filter-chips">
+        <button
+          v-for="speaker in selectedSpeakers"
+          :key="`speaker-${speaker}`"
+          class="filter-chip"
+          @click="selectedSpeakers = selectedSpeakers.filter(s => s !== speaker)"
+        >
+          {{ speaker }} <span>&times;</span>
+        </button>
+        <button
+          v-for="series in selectedSeries"
+          :key="`series-${series}`"
+          class="filter-chip"
+          @click="selectedSeries = selectedSeries.filter(s => s !== series)"
+        >
+          {{ series }} <span>&times;</span>
+        </button>
+        <button
+          v-for="book in selectedBooks"
+          :key="`book-${book}`"
+          class="filter-chip"
+          @click="selectedBooks = selectedBooks.filter(b => b !== book)"
+        >
+          {{ book }} <span>&times;</span>
+        </button>
+        <button v-if="durationActive" class="filter-chip" @click="resetDuration">
+          {{ durationRange[0] }}–{{ durationRange[1] }} min <span>&times;</span>
+        </button>
+      </div>
+      <button @click="clearFilters" class="clear-all">Clear all</button>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { useSermonFilters } from '../../composables/useSermonFilters'
+
+const props = defineProps<{
+  filters: ReturnType<typeof useSermonFilters>
+}>()
+
+// Destructuring keeps the refs, so v-model and auto-unwrapping in the template still work
+const {
+  searchQuery, selectedSpeakers, selectedSeries, selectedBooks,
+  durationRange, durationActive, resetDuration,
+  activeFilterCount, clearFilters,
+} = props.filters
+</script>
+
+<style scoped>
+.sermon-search,
+.sermon-search * {
+  box-sizing: border-box;
+}
+
+/* Same width and side padding as the cards below, so the edges line up */
+.sermon-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.search-input:focus { border-color: #66aaff; }
+
+.active-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  background: #e8f0fe;
+  color: #1a56cc;
+  border: none;
+  border-radius: 999px;
+  padding: 3px 10px 3px 12px;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.filter-chip:hover { background: #d0e2fc; }
+.filter-chip span { font-size: 1rem; line-height: 1; opacity: 0.7; }
+
+.clear-all {
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 0 4px;
+}
+.clear-all:hover { color: #555; }
+</style>

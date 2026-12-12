@@ -1,100 +1,95 @@
 <script setup lang="ts">
-import navItems from '../../data/NavigationLinks' 
-const props = defineProps<{
+import navItems from '../../data/NavigationLinks'
+
+defineProps<{
   mobileMenuOpen: boolean
   mobileSubmenuOpen: string | null
   toggleMobileSubmenu: (title: string) => void
   closeMobileMenu: () => void
 }>()
-
 </script>
 
 <template>
-  <div v-if="mobileMenuOpen" class="mobile-menu">
-    <div class="mobile-menu-content">
-      <div
-        v-for="item in navItems"
-        :key="item.title"
-        class="mobile-nav-item"
-      >
-        <!-- Normal link -->
-        <NuxtLink
-          v-if="!item.submenu"
-          :to="item.link"
-          prefetch
-          class="mobile-nav-link"
-          @click="closeMobileMenu"
+  <Transition name="mobile-menu">
+    <div v-if="mobileMenuOpen" class="mobile-menu">
+      <div class="mobile-menu-content">
+        <div
+          v-for="item in navItems"
+          :key="item.title"
+          class="mobile-nav-item"
         >
-          {{ item.title }}
-        </NuxtLink>
-
-        <!-- Link with submenu -->
-        <div v-else>
-          <button
-            class="mobile-submenu-button"
-            @click="toggleMobileSubmenu(item.title)"
+          <!-- Normal link -->
+          <NuxtLink
+            v-if="!item.submenu"
+            :to="item.link"
+            prefetch
+            class="mobile-nav-link"
+            @click="closeMobileMenu"
           >
-          <NuxtLink :to="item.link"
-          prefetch
-          class="mobile-nav-link-submenu"
-          @click.stop="closeMobileMenu">
             {{ item.title }}
-            </NuxtLink>
-            <div class="arrow-container">
-                
-            <svg
-              class="submenu-arrow"
-              :class="{ 'submenu-arrow-open': mobileSubmenuOpen === item.title }"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-            </div>
-          </button>
+          </NuxtLink>
 
-          <div
-            v-if="mobileSubmenuOpen === item.title"
-            class="mobile-submenu"
-          >
-            <NuxtLink
-              v-for="subitem in item.submenu"
-              :key="subitem.title"
-              :to="subitem.link"
-              prefetch
-              class="mobile-submenu-link"
-              @click="closeMobileMenu"
-            >
-              {{ subitem.title }}
-            </NuxtLink>
+          <!-- Link with submenu -->
+          <div v-else>
+            <div class="mobile-submenu-row">
+              <NuxtLink
+                :to="item.link"
+                prefetch
+                class="mobile-nav-link-submenu"
+                @click="closeMobileMenu"
+              >
+                {{ item.title }}
+              </NuxtLink>
+              <button
+                type="button"
+                class="arrow-container"
+                :aria-label="`Toggle ${item.title} submenu`"
+                :aria-expanded="mobileSubmenuOpen === item.title"
+                @click="toggleMobileSubmenu(item.title)"
+              >
+                <svg
+                  class="submenu-arrow"
+                  :class="{ 'submenu-arrow-open': mobileSubmenuOpen === item.title }"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div v-if="mobileSubmenuOpen === item.title" class="mobile-submenu">
+              <NuxtLink
+                v-for="subitem in item.submenu"
+                :key="subitem.title"
+                :to="subitem.link"
+                prefetch
+                class="mobile-submenu-link"
+                @click="closeMobileMenu"
+              >
+                {{ subitem.title }}
+              </NuxtLink>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </Transition>
 </template>
+
 <style scoped>
-.arrow-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-left: 1px solid #bbb;
-  padding-left: 0.75rem;
-  height: 1.5rem;
-  width: 1.5rem;
-}
 .mobile-menu {
-  background-color: var(--nav-mobile-bg, #ffff);
+  background-color: var(--nav-mobile-bg, #fff);
 }
 
 .mobile-menu-content {
-  padding: 0rem 0rem 0.25rem 0rem;
+  padding: 0 0 0.25rem 0;
 }
 
 .mobile-nav-item {
@@ -111,34 +106,39 @@ const props = defineProps<{
   border-bottom: 1px solid #ccc;
 }
 
-.mobile-nav-item .mobile-nav-link-submenu {
+/* Remove border for the last top-level link in the menu */
+.mobile-menu-content > .mobile-nav-item:last-of-type > .mobile-nav-link {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* Row containing the title link and the arrow button */
+.mobile-submenu-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #ccc;
+}
+
+.mobile-nav-link-submenu {
+  flex: 1;
   display: block;
+  padding: 0.5rem 0.75rem;
   font-size: 1rem;
   font-weight: 500;
   color: var(--nav-text-color);
   text-decoration: none;
 }
 
-/* Remove border for the last top-level link in the menu */
-.mobile-menu-content > .mobile-nav-item:last-of-type > .mobile-nav-link {
-  border-bottom: none;
-  padding-bottom: 0rem;;
-}
-
-
-.mobile-submenu-button {
-  width: 100%;
-  text-align: left;
+.arrow-container {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 0.5rem 0.75rem;
-  font-size: 1rem;
-  font-weight: 500;
+  justify-content: center;
+  padding: 0 0.75rem;
   background: transparent;
   border: none;
+  border-left: 1px solid #bbb;
+  color: var(--nav-text-color);
   cursor: pointer;
-  border-bottom:#ccc 1px solid;
 }
 
 .submenu-arrow {
@@ -157,18 +157,29 @@ const props = defineProps<{
 
 .mobile-submenu-link {
   display: block;
-  padding: 0.75rem 0.75rem;
+  padding: 0.75rem;
   font-size: 0.875rem;
   text-decoration: none;
   color: var(--nav-text-color);
-  border-bottom:#ccc 1px solid;
+  border-bottom: 1px solid #ccc;
 }
 
-
+/* Transition */
+.mobile-menu-enter-active,
+.mobile-menu-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
 
 .mobile-menu-enter-from,
 .mobile-menu-leave-to {
   opacity: 0;
   transform: translateY(-10px);
+}
+
+/* Must match DesktopNav and MobileMenuButton */
+@media (min-width: 1200px) {
+  .mobile-menu {
+    display: none;
+  }
 }
 </style>

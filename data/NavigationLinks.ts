@@ -1,5 +1,14 @@
-import type { NavItem } from '@/types/NavItem';
+import type { NavItem } from '~/types/NavItem';
 
+export const imNewSection :NavItem =
+{
+  title: "I'm New",
+  link: "/im-new",
+  submenu: [
+    { link: "/faq/", title: "FAQs" },
+  ],
+  submenuOpen: false
+};
 export const aboutSection :NavItem =
 {
   title: "About Us",
@@ -9,7 +18,7 @@ export const aboutSection :NavItem =
     { link: "/about/leaders/", title: "Leadership" },
     { link: "/about/church-history/", title: "Church History" },
     { link: "/about/pastors-message/", title: "Pastor's Message" },
-    
+    { link: "/faq/", title: "FAQs" },
   ],
   submenuOpen: false
 }
@@ -20,11 +29,13 @@ export const whatsonSection: NavItem = {
     { link: "/whats-on/bible-study/", title: "Bible Study" },
     { link: "/whats-on/monthly-small-groups/", title: "Monthly Small Groups" },
     { link: "/whats-on/sunday-club/", title: "Sunday Club" },
-    { link: "/whats-on/womens-meetings/", title: "Women's Meetings" },
-    { link: "/whats-on/quarterly-online-prayer-meeting/", title: "Quarterly Online Prayer Meeting" },
     { link: "/whats-on/mens-meetings/", title: "Men's Meetings" },
+    { link: "/whats-on/ladies-meetings/", title: "Ladies Meetings" },
+    { link: "/whats-on/quarterly-online-prayer-meeting/", title: "Quarterly Online Prayer Meeting" },
+    
     { link: "/whats-on/youth/", title: "Discoverers" },
     { link: "/whats-on/first-steps/", title: "First Steps" },
+  { link: "/whats-on/coffee-morning/", title: "Coffee Morning"}
   ],
   link: "/whats-on",
   submenuOpen:false
@@ -64,6 +75,7 @@ export const findUsSection: NavItem ={ title:"Find Us", link: "/find-us/" }
 export const contactSection: NavItem ={ title:"Contact Us", link: "/contact-us/" }
 
 const navItems: NavItem[] = [
+  imNewSection,
   aboutSection,
   whatsonSection,
   whatsaChristianSection,
