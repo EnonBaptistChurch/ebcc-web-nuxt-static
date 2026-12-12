@@ -27,8 +27,10 @@ const items = computed(() => {
         <li v-for="e in items" :key="e.key" :data-category="e.category">
           <NuxtLink class="next-item" :to="e.href ?? '/whats-on/'">
             <span class="next-when">{{ formatDay(e.date, now.date) }} · {{ formatTime(e.time) }}</span>
-            <span class="next-title">{{ e.title }}</span>
-            <span v-if="e.audience || e.detail" class="next-audience">{{ e.audience ?? e.detail }}</span>
+            <span class="next-title">
+              {{ e.title }}
+              <span v-if="e.audience || e.detail" class="next-audience">{{ e.audience || e.detail }}</span>
+            </span>
           </NuxtLink>
         </li>
       </ul>
@@ -134,13 +136,15 @@ const items = computed(() => {
 }
 
 .next-title {
-  font-size: clamp(0.72rem, 0.4rem + 1.4cqi, 0.85rem);
+  font-size: clamp(0.65rem, 0.4rem + 1.4cqi, 0.75rem);
   font-weight: 700;
   line-height: 1.2;
 }
 
+/* Nested inside .next-title, so reset the weight it would otherwise inherit */
 .next-audience {
   font-size: clamp(0.62rem, 0.28rem + 1.1cqi, 0.76rem);
+  font-weight: 400;
   line-height: 1.25;
   opacity: 0.85;
 }
@@ -221,6 +225,4 @@ const items = computed(() => {
     display: none;
   }
 }
-
-
 </style>

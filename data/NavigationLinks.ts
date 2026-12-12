@@ -12,7 +12,7 @@ export const imNewSection :NavItem =
 export const aboutSection :NavItem =
 {
   title: "About Us",
-  link: "/about",
+  link: "/about/",
   submenu: [
     { link: "/about/what-we-believe/", title: "What We Believe" },
     { link: "/about/leaders/", title: "Leadership" },
@@ -33,7 +33,7 @@ export const whatsonSection: NavItem = {
     { link: "/whats-on/ladies-meetings/", title: "Ladies Meetings" },
     { link: "/whats-on/quarterly-online-prayer-meeting/", title: "Quarterly Online Prayer Meeting" },
     
-    { link: "/whats-on/youth/", title: "Discoverers" },
+    { link: "/whats-on/youth/", title: "Discoverers (11-16)" },
     { link: "/whats-on/first-steps/", title: "First Steps" },
   { link: "/whats-on/coffee-morning/", title: "Coffee Morning"}
   ],
