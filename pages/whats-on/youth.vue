@@ -35,7 +35,7 @@
 
     <p>
       <strong>Discoverers</strong> is our youth group for secondary school-aged young people.
-      It's a friendly, relaxed evening, and young people are welcome to come along
+      It's a friendly and fairly active evening, and young people are welcome to come along
       with a friend or on their own.
     </p>
 
