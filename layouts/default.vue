@@ -1,9 +1,10 @@
 <template>
   <div>
-    <ClientOnly v-if="notices.length > 0">
+    
+       <Nav />
+       <ClientOnly v-if="notices.length > 0">
       <ScrollingBanner :notices="notices" :speed="70" />
     </ClientOnly>
-       <Nav />
       <main>
         <div class="content">
         <slot />
