@@ -6,12 +6,16 @@
       <h1>Men's Meetings</h1>
       
       <p>
-        On Sunday afternoons following lunch in the church building, we hold our Men's meeting after the morning service and lunch (for the men attending and any related family) at around 2:00 PM. 
-        These meetings are announced during the morning service and listed on the church notice sheet a week or two prior.
-      </p>
-      
-      <p>We will either go through a book or have also take a standalone topic affecting men in our congregation, such as Biblical Manhood, Biblical Recreation and money, amongst other topics affecting men in their Christian Lives. </p>
-      <p>Each time the bible will be open and discussed with someone closing the meeting in prayer. </p>
+  On select Sunday afternoons around 2:00 PM—following the morning service and a shared lunch in the church building for the men and their families—we hold our Men's Meeting. Upcoming dates are announced during the morning service and listed on the church notice sheet a week or two in advance.
+</p>
+
+<p>
+  In these sessions, we either work through a book together or explore standalone topics relevant to men in their Christian lives, such as Biblical manhood, Biblical recreation, and money.
+</p>
+
+<p>
+  Each meeting centres on opening and discussing the Bible together, before closing in prayer.
+</p>
 
       <p>In the past, we have studied books, such as:</p>
       
