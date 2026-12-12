@@ -3,7 +3,7 @@ import type { NavItem } from '~/types/NavItem';
 export const imNewSection :NavItem =
 {
   title: "I'm New",
-  link: "/im-new",
+  link: "/im-new/",
   submenu: [
     { link: "/faq/", title: "FAQs" },
   ],
@@ -33,11 +33,11 @@ export const whatsonSection: NavItem = {
     { link: "/whats-on/ladies-meetings/", title: "Ladies Meetings" },
     { link: "/whats-on/quarterly-online-prayer-meeting/", title: "Quarterly Online Prayer Meeting" },
     
-    { link: "/whats-on/youth/", title: "Discoverers (11-16)" },
+    { link: "/whats-on/youth/", title: "Discoverers (11-16s)" },
     { link: "/whats-on/first-steps/", title: "First Steps" },
   { link: "/whats-on/coffee-morning/", title: "Coffee Morning"}
   ],
-  link: "/whats-on",
+  link: "/whats-on/",
   submenuOpen:false
 };
 
@@ -54,16 +54,16 @@ export const whatsaChristianSection: NavItem = {
   const testimonySection: NavItem = {
   title: 'Testimonies',
   submenu: [
-    { link: "/testimonies/graham-trice", title: "Graham Trice" },
-    { link: "/testimonies/georgina-newton", title: "Georgina Newton" },
-    { link: "/testimonies/patrick-nkala", title: "Patrick Nkala" },
-    { link: "/testimonies/simon-asante", title: "Simon Asante" },
+    { link: "/testimonies/graham-trice/", title: "Graham Trice" },
+    { link: "/testimonies/georgina-newton/", title: "Georgina Newton" },
+    { link: "/testimonies/patrick-nkala/", title: "Patrick Nkala" },
+    { link: "/testimonies/simon-asante/", title: "Simon Asante" },
   ],
   link:"/testimonies/",
   submenuOpen:false
 };
 export const linksSection: NavItem ={ 
-  title:"Links", link: "/links/mission-and-christian-organisations",
+  title:"Links", link: "/links/mission-and-christian-organisations/",
   // submenu: [
   //   { link: "/links/mission-and-christian-organisations", title: "Missionary and Christian Organisation" },
   // ],
