@@ -13,27 +13,30 @@
     "start": "nuxt start"
   },
   "dependencies": {
-    "@netlify/functions": "^6.0.2",
-    "@vueuse/core": "^15.0.0",
+    "@netlify/functions": "^7.0.0",
+    "@vueuse/core": "^15.1.0",
     "fuse.js": "^7.5.0",
     "ical": "^0.8.0",
     "node-mailjet": "^6.0.11",
     "rrule": "^2.8.1",
     "rss-parser": "^3.13.0",
-    "sharp": "^0.35.3",
-    "swiper": "^14.1.0"
+    "sharp": "^0.35.6",
+    "swiper": "^14.5.0"
   },
   "devDependencies": {
-    "@nuxt/cli": "^4.0.3",
+    "@nuxt/cli": "^4.1.1",
     "@types/ical": "^0.8.3",
     "@types/luxon": "^3.7.6",
     "compression-webpack-plugin": "^12.0.0",
     "dotenv": "^18.0.10",
-    "node-ical": "^0.27.6",
-    "nuxt": "^4.6.4",
+    "node-ical": "^0.27.7",
+    "nuxt": "^4.7.1",
     "source-map": "^0.8.0",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite-tsconfig-paths": "^6.1.1"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
