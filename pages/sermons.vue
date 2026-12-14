@@ -65,13 +65,11 @@ const hasSermons = podcast?.items?.length > 0
 const audioPlayer = useAudioPlayer()
 const chosenPodcast = ref<PodcastItem | null>(hasSermons ? podcast.items[0] : null)
 
-// One shared filter state: the filters sit under the player, the search and chips sit above the cards
 const filters = useSermonFilters(() => podcast.items)
 const { matchingEpisodes } = filters
 
 const choosePodcast = (item: PodcastItem) => {
   chosenPodcast.value = item
-  // On desktop the player stays pinned beside the list, so only scroll on narrow screens
   if (window.innerWidth < 1024) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
