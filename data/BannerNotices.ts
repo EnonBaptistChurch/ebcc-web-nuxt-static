@@ -135,13 +135,20 @@ export function getRunningbannerNotices(): BannerNotice[] {
 /** Your notices. Edit this list; the banner shows whichever are currently in range. */
 export const bannerNotices: BannerNotice[] = [
   {
-    message: 'Christmas Family Service: Sunday, 20 December: 11:15am. No Sunday Club that morning. See our Christmas Services.',
+    message: 'Christmas Family Service: Sunday, 20 December: 11:15am. See our Christmas Services.',
     startDate: '2026-12-13',
     endDate: '2026-12-20',
     endTime: '12:00',
     link: '/seasonal/christmas-services',
     showLink: true,
     linkText: 'Christmas Services',
+  },
+  {
+    message: 'No Sunday Club on 20th December. ',
+    startDate: '2026-12-14',
+    endDate: '2026-12-20',
+    endTime: '10:30',     
+    showLink: false
   },
   {
     message: 'Christmas Day Service: 10:00am, see our Christmas Services.',
@@ -153,7 +160,7 @@ export const bannerNotices: BannerNotice[] = [
     linkText: 'Christmas Services', 
   },
   {
-    message: 'No Sunday Club on 27 December. ',
+    message: 'No Sunday Club on 27th December.',
     startDate: '2026-12-21',
     endDate: '2026-12-27',
     endTime: '10:30',     
