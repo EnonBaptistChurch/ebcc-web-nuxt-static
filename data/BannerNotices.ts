@@ -1,5 +1,4 @@
 export interface BannerNotice {
-  /** Optional stable identifier. Falls back to message + dates. */
   id?: string
   message: string
   /** "YYYY-MM-DD". Omit for "no start". */
