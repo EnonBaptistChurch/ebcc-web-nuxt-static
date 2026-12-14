@@ -107,7 +107,6 @@ export function splitMessage(message: string, linkText?: string): MessageSegment
   return segments
 }
 
-/** Ignores trailing slashes and letter case, so "/Whats-On/" matches "/whats-on". */
 function normalisePath(path: string): string {
   const trimmed = path.replace(/\/+$/, '')
   return (trimmed || '/').toLowerCase()
