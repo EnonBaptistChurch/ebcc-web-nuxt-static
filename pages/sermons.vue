@@ -1,7 +1,6 @@
 <template>
   <div class="sermons-page">
     <header class="page-header">
-      <p class="eyebrow">Listen</p>
       <h1>Recent Sermons</h1>
       <p class="intro">
         Hear the Bible taught at Enon Baptist Church. 
@@ -86,15 +85,6 @@ const choosePodcast = (item: PodcastItem) => {
 .page-header {
   text-align: center;
   margin-bottom: 1.75rem;
-}
-
-.eyebrow {
-  margin: 0 0 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6b6b6b;
 }
 
 .page-header h1 {
