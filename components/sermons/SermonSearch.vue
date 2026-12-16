@@ -10,6 +10,27 @@
     <!-- Active filter chips, shown under the search bar -->
     <div v-if="activeFilterCount" class="active-filters">
       <div class="filter-chips">
+        <!-- Years -->
+        <button
+          v-for="year in selectedYears"
+          :key="`year-${year}`"
+          class="filter-chip"
+          @click="selectedYears = selectedYears.filter(y => y !== year)"
+        >
+          {{ year }} <span>&times;</span>
+        </button>
+
+        <!-- Months (formatted as e.g. "December 2021") -->
+        <button
+          v-for="monthKey in selectedMonths"
+          :key="`month-${monthKey}`"
+          class="filter-chip"
+          @click="selectedMonths = selectedMonths.filter(m => m !== monthKey)"
+        >
+          {{ formatMonthChip(monthKey) }} <span>&times;</span>
+        </button>
+
+        <!-- Speakers -->
         <button
           v-for="speaker in selectedSpeakers"
           :key="`speaker-${speaker}`"
@@ -18,6 +39,8 @@
         >
           {{ speaker }} <span>&times;</span>
         </button>
+
+        <!-- Series -->
         <button
           v-for="series in selectedSeries"
           :key="`series-${series}`"
@@ -26,6 +49,8 @@
         >
           {{ series }} <span>&times;</span>
         </button>
+
+        <!-- Bible Books -->
         <button
           v-for="book in selectedBooks"
           :key="`book-${book}`"
@@ -34,6 +59,8 @@
         >
           {{ book }} <span>&times;</span>
         </button>
+
+        <!-- Duration -->
         <button v-if="durationActive" class="filter-chip" @click="resetDuration">
           {{ durationRange[0] }}–{{ durationRange[1] }} min <span>&times;</span>
         </button>
@@ -52,10 +79,23 @@ const props = defineProps<{
 
 // Destructuring keeps the refs, so v-model and auto-unwrapping in the template still work
 const {
-  searchQuery, selectedSpeakers, selectedSeries, selectedBooks,
+  searchQuery, selectedSpeakers, selectedSeries, selectedBooks, selectedYears, selectedMonths,
   durationRange, durationActive, resetDuration,
   activeFilterCount, clearFilters,
 } = props.filters
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+]
+
+// Converts "2021-12" to "December 2021" for friendly chip label
+function formatMonthChip(monthKey: string): string {
+  const [year, monthStr] = monthKey.split('-')
+  const monthIdx = parseInt(monthStr ?? '', 10) - 1
+  const monthName = MONTH_NAMES[monthIdx] ?? ''
+  return year && monthName ? `${monthName} ${year}` : monthKey
+}
 </script>
 
 <style scoped>
