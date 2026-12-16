@@ -1,26 +1,103 @@
 <template>
-  <div class="sermon-filters">
-    <!-- Mobile only: one toggle that reveals all the filters -->
+  <div class="sermon-filters" :class="{ 'is-open': filtersOpen }">
+    <!-- Mobile only (< 768px): collapses the entire filter panel -->
     <button
       type="button"
-      class="filter filters-toggle"
-      :class="{ active: filtersOpen }"
+      class="group-toggle filters-toggle"
       :aria-expanded="filtersOpen"
       @click="filtersOpen = !filtersOpen"
     >
-      <span>Filters</span>
-      <span v-if="activeFilterCount" class="count">{{ activeFilterCount }}</span>
+      <span>
+        Filters
+        <span v-if="activeFilterCount" class="count">{{ activeFilterCount }}</span>
+      </span>
+      <span aria-hidden="true">{{ filtersOpen ? '−' : '+' }}</span>
     </button>
 
-    <!-- v-show (not v-if) so desktop CSS can keep it visible, including on the static build -->
+    <!-- Always visible on tablet/desktop (>= 768px); revealed inside the container on mobile -->
     <div v-show="filtersOpen" class="filters-dropdown">
-      <div v-for="group in groups" :key="group.title" class="group">
-        <button type="button" class="group-toggle" :aria-expanded="group.open" @click="group.open = !group.open">
-          <span>{{ group.title }} <span v-if="group.selected.length" class="count">{{ group.selected.length }}</span></span>
-          <span aria-hidden="true">{{ group.open ? '−' : '+' }}</span>
+      <!-- 1. DATE GROUP -->
+      <div class="group">
+        <button
+          type="button"
+          class="group-toggle"
+          :aria-expanded="openSection === 'date'"
+          @click="toggleSection('date')"
+        >
+          <span>
+            Date
+            <span v-if="selectedYears.length || selectedMonths.length" class="count">
+              {{ selectedYears.length + selectedMonths.length }}
+            </span>
+          </span>
+          <span aria-hidden="true">{{ openSection === 'date' ? '−' : '+' }}</span>
         </button>
 
-        <div v-if="group.open" class="options">
+        <div v-if="openSection === 'date'" class="options">
+          <template v-for="yNode in distinctDateTree" :key="yNode.year">
+            <!-- Unified Year row -->
+            <div
+              class="filter year-row"
+              :class="{ active: selectedYears.includes(yNode.year) }"
+            >
+              <label class="year-select">
+                <input
+                  v-model="selectedYears"
+                  type="checkbox"
+                  :value="yNode.year"
+                />
+                <span>{{ yNode.year }}</span>
+                <span class="count">{{ yNode.count }}</span>
+              </label>
+
+              <button
+                type="button"
+                class="year-expand"
+                :aria-expanded="openYear === yNode.year"
+                :aria-label="`Toggle months for ${yNode.year}`"
+                @click="toggleYear(yNode.year)"
+              >
+                <span aria-hidden="true">{{ openYear === yNode.year ? '−' : '+' }}</span>
+              </button>
+            </div>
+
+            <!-- Granular Months inside Year -->
+            <div v-if="openYear === yNode.year" class="months-grid">
+              <label
+                v-for="mNode in yNode.months"
+                :key="mNode.monthKey"
+                class="filter month-pill"
+                :class="{ active: selectedMonths.includes(mNode.monthKey) }"
+              >
+                <input
+                  v-model="selectedMonths"
+                  type="checkbox"
+                  :value="mNode.monthKey"
+                />
+                <span>{{ mNode.name }}</span>
+                <span class="count">{{ mNode.count }}</span>
+              </label>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- 2. OTHER GROUPS (Speakers, Series, Bible book) -->
+      <div v-for="group in groups" :key="group.title" class="group">
+        <button
+          type="button"
+          class="group-toggle"
+          :aria-expanded="openSection === group.title"
+          @click="toggleSection(group.title)"
+        >
+          <span>
+            {{ group.title }}
+            <span v-if="group.selected.length" class="count">{{ group.selected.length }}</span>
+          </span>
+          <span aria-hidden="true">{{ openSection === group.title ? '−' : '+' }}</span>
+        </button>
+
+        <div v-if="openSection === group.title" class="options">
           <label
             v-for="option in group.options"
             :key="option.value"
@@ -34,12 +111,18 @@
         </div>
       </div>
 
+      <!-- 3. DURATION GROUP -->
       <div v-if="hasDurationRange" class="group">
-        <button type="button" class="group-toggle" :aria-expanded="durationOpen" @click="durationOpen = !durationOpen">
+        <button
+          type="button"
+          class="group-toggle"
+          :aria-expanded="openSection === 'duration'"
+          @click="toggleSection('duration')"
+        >
           <span>Duration <span v-if="durationActive" class="count">1</span></span>
-          <span aria-hidden="true">{{ durationOpen ? '−' : '+' }}</span>
+          <span aria-hidden="true">{{ openSection === 'duration' ? '−' : '+' }}</span>
         </button>
-        <div v-if="durationOpen" class="duration-panel">
+        <div v-if="openSection === 'duration'" class="duration-panel">
           <DurationRangeSlider v-model="durationRange" :bounds="durationBounds" :step="DURATION_ROUND_TO" />
         </div>
       </div>
@@ -56,38 +139,43 @@ const props = defineProps<{
   filters: ReturnType<typeof useSermonFilters>
 }>()
 
-// Destructuring keeps the refs, so v-model and auto-unwrapping still work
 const {
-  selectedSpeakers, selectedSeries, selectedBooks,
+  selectedSpeakers, selectedSeries, selectedBooks, selectedYears, selectedMonths,
   durationRange, durationBounds, hasDurationRange, durationActive,
-  activeFilterCount, distinctSpeakers, distinctSeries, distinctBooks,
+  activeFilterCount, distinctSpeakers, distinctSeries, distinctBooks, distinctDateTree,
 } = props.filters
 
-// reactive() unwraps the refs, and writing to group.selected updates the original ref
 const groups = [
   reactive({
     title: 'Speakers',
-    open: false,
     selected: selectedSpeakers,
     options: computed(() => distinctSpeakers.value.map(s => ({ value: s.speaker, count: s.count }))),
   }),
   reactive({
     title: 'Series',
-    open: false,
     selected: selectedSeries,
     options: computed(() => distinctSeries.value.map(s => ({ value: s.series, count: s.count }))),
   }),
   reactive({
     title: 'Bible book',
-    open: false,
     selected: selectedBooks,
     options: computed(() => distinctBooks.value.map(b => ({ value: b.book, count: b.count }))),
   }),
 ]
 
-// filtersOpen only matters on mobile; on desktop the filters are always shown
 const filtersOpen = ref(false)
-const durationOpen = ref(false)
+
+// Only one top-level filter group expanded at any time
+const openSection = ref<string | null>(null)
+const toggleSection = (section: string) => {
+  openSection.value = openSection.value === section ? null : section
+}
+
+// Only one year expanded at a time inside Date
+const openYear = ref<string | null>(null)
+const toggleYear = (year: string) => {
+  openYear.value = openYear.value === year ? null : year
+}
 </script>
 
 <style scoped>
@@ -96,11 +184,16 @@ const durationOpen = ref(false)
   box-sizing: border-box;
 }
 
+/* Mobile (< 768px): unified card container holding the Filters header + sections */
 .sermon-filters {
   --line: color-mix(in srgb, currentColor 18%, transparent);
   min-width: 0;
   max-width: 100%;
-  margin-top: 1.5rem; /* space under the audio player */
+  margin-top: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, currentColor 2%, transparent);
+  overflow: hidden;
 }
 
 .filter {
@@ -117,9 +210,14 @@ const durationOpen = ref(false)
   color: inherit;
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0.5rem;
   cursor: pointer;
   user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.filter:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
 }
 
 .filter.active {
@@ -127,18 +225,27 @@ const durationOpen = ref(false)
   border-color: currentColor;
 }
 
-.filters-toggle { width: 100%; }
+.count {
+  margin-left: 0.25rem;
+  font-weight: 400;
+  opacity: 0.65;
+}
 
-.count { margin-left: 0.25rem; font-weight: 400; opacity: 0.65; }
+.group {
+  border-bottom: 1px solid var(--line);
+}
 
-.group { border-bottom: 1px solid var(--line); }
+.group:last-child {
+  border-bottom: 0;
+}
 
 .group-toggle {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
   width: 100%;
-  padding: 1rem 0;
+  padding: 1rem;
   font: inherit;
   font-weight: 600;
   color: inherit;
@@ -148,17 +255,32 @@ const durationOpen = ref(false)
   cursor: pointer;
 }
 
-/* Mobile: one swipeable row per group */
-.options {
-  display: flex;
-  gap: 0.5rem;
-  padding: 4px 4px 0.75rem;
-  overflow-x: auto;
+.filters-toggle {
+  background: color-mix(in srgb, currentColor 4%, transparent);
 }
 
-.options .filter { position: relative; white-space: nowrap; }
+.sermon-filters.is-open .filters-toggle {
+  border-bottom: 1px solid var(--line);
+}
 
-/* Hidden visually, still there for keyboard and screen reader users */
+.filters-dropdown {
+  padding: 0 0.75rem 0.25rem;
+}
+
+/* Mobile: wrap cleanly so expanded months aren't clipped */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0.85rem;
+}
+
+.options .filter {
+  position: relative;
+  white-space: nowrap;
+}
+
+/* Hidden visually, still accessible for keyboard & screen readers */
 .options input {
   position: absolute;
   margin: 0;
@@ -172,30 +294,114 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-.duration-panel { padding: 0 0.25rem 0.5rem; }
+/* Single unified container for Year selection + inline +/- toggle */
+.year-row {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  cursor: default;
+}
 
-/* Desktop: filters always shown, options stacked like the FAQ sidebar */
-@media (min-width: 1024px) {
-  .filters-toggle { display: none; }
+.year-select {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.35rem 0.65rem 0.35rem 0.9rem;
+  cursor: pointer;
+}
+
+.year-expand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 34px;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--line);
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.year-expand:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.months-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.5rem;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.month-pill {
+  min-height: 36px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.duration-panel {
+  padding: 0 0.25rem 0.85rem;
+}
+
+/* Tablet & Desktop (>= 768px): remove outer mobile card, show flat sidebar sections */
+@media (min-width: 768px) {
+  .sermon-filters {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+  }
+
+  .filters-toggle {
+    display: none;
+  }
 
   .filters-dropdown {
-    display: block !important; /* overrides v-show's inline display:none */
+    display: block !important;
+    padding: 0;
+  }
+
+  .group:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .group-toggle {
+    padding: 1rem 0;
   }
 
   .options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
-    max-height: 18rem;
+    max-height: 12rem;
+    padding: 4px 4px 0.75rem;
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: thin;
   }
 
   .options .filter {
-    border-radius: 0.5rem;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  .months-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>
