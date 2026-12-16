@@ -90,22 +90,42 @@
           :aria-expanded="openSection === group.title"
           @click="toggleSection(group.title)"
         >
-          <span>
-            {{ group.title }}
-            <span v-if="group.selected.length" class="count">{{ group.selected.length }}</span>
+          <span class="group-label">
+            <img
+              v-if="getSpeakerAvatar(group)"
+              :src="getSpeakerAvatar(group)!"
+              :alt="group.selected.value[0]"
+              class="avatar"
+              width="28"
+              height="28"
+              loading="lazy"
+            />
+            <span>{{ group.title }}</span>
+            <span v-if="group.selected.value.length" class="count">{{ group.selected.value.length }}</span>
           </span>
           <span aria-hidden="true">{{ openSection === group.title ? '−' : '+' }}</span>
         </button>
 
         <div v-if="openSection === group.title" class="options">
           <label
-            v-for="option in group.options"
+            v-for="option in group.options.value"
             :key="option.value"
             class="filter"
-            :class="{ active: group.selected.includes(option.value) }"
+            :class="{ active: group.selected.value.includes(option.value) }"
           >
-            <input v-model="group.selected" type="checkbox" :value="option.value" />
-            <span>{{ option.value }}</span>
+            <input v-model="group.selected.value" type="checkbox" :value="option.value" />
+            <span class="group-label">
+              <img
+                v-if="group.title === 'Speakers' && SPEAKER_AVATARS[option.value]"
+                :src="SPEAKER_AVATARS[option.value]"
+                alt=""
+                class="avatar"
+                width="28"
+                height="28"
+                loading="lazy"
+              />
+              <span class="option-label">{{ option.value }}</span>
+            </span>
             <span class="count">{{ option.count }}</span>
           </label>
         </div>
@@ -131,7 +151,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 import DurationRangeSlider from './DurationRangeSlider.vue'
 import { DURATION_ROUND_TO, type useSermonFilters } from '../../composables/useSermonFilters'
 
@@ -145,23 +165,35 @@ const {
   activeFilterCount, distinctSpeakers, distinctSeries, distinctBooks, distinctDateTree,
 } = props.filters
 
+const SPEAKER_AVATARS: Record<string, string> = {
+  'Pastor Paul Relf': '/images/leaders/PR-8258-320.webp',
+}
+
 const groups = [
-  reactive({
+  {
     title: 'Speakers',
     selected: selectedSpeakers,
     options: computed(() => distinctSpeakers.value.map(s => ({ value: s.speaker, count: s.count }))),
-  }),
-  reactive({
+  },
+  {
     title: 'Series',
     selected: selectedSeries,
     options: computed(() => distinctSeries.value.map(s => ({ value: s.series, count: s.count }))),
-  }),
-  reactive({
+  },
+  {
     title: 'Bible book',
     selected: selectedBooks,
     options: computed(() => distinctBooks.value.map(b => ({ value: b.book, count: b.count }))),
-  }),
+  },
 ]
+
+const getSpeakerAvatar = (group: (typeof groups)[number]): string | undefined => {
+  if (group.title !== 'Speakers' || group.selected.value.length !== 1) {
+    return undefined
+  }
+  const speaker = group.selected.value[0]
+  return speaker ? SPEAKER_AVATARS[speaker] : undefined
+}
 
 const filtersOpen = ref(false)
 
@@ -255,6 +287,23 @@ const toggleYear = (year: string) => {
   cursor: pointer;
 }
 
+.group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.option-label {
+  font-size: clamp(0.75rem, 1vw, 0.85rem);
+}
+
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 .filters-toggle {
   background: color-mix(in srgb, currentColor 4%, transparent);
 }
@@ -267,17 +316,23 @@ const toggleYear = (year: string) => {
   padding: 0 0.75rem 0.25rem;
 }
 
-/* Mobile: wrap cleanly so expanded months aren't clipped */
+/* Small mobile: one option per row, scrolling when the list is long */
 .options {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 0.5rem;
-  padding: 0.25rem 0 0.85rem;
+  max-height: 12rem;
+  padding: 4px 4px 0.75rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .options .filter {
   position: relative;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Hidden visually, still accessible for keyboard & screen readers */
@@ -295,7 +350,7 @@ button:focus-visible {
 }
 
 /* Single unified container for Year selection + inline +/- toggle */
-.year-row {
+.options .year-row {
   padding: 0;
   gap: 0;
   overflow: hidden;
@@ -346,7 +401,7 @@ button:focus-visible {
   border-radius: 0.5rem;
 }
 
-.month-pill {
+.options .month-pill {
   min-height: 36px;
   padding: 0.25rem 0.75rem;
   font-size: 0.85rem;
@@ -354,6 +409,17 @@ button:focus-visible {
 
 .duration-panel {
   padding: 0 0.25rem 0.85rem;
+}
+
+/* Mobile L and up (>= 425px): two columns */
+@media (min-width: 425px) {
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .months-grid {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Tablet & Desktop (>= 768px): remove outer mobile card, show flat sidebar sections */
@@ -382,26 +448,12 @@ button:focus-visible {
     padding: 1rem 0;
   }
 
-  .options {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    max-height: 12rem;
-    padding: 4px 4px 0.75rem;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-
-  .options .filter {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
   .months-grid {
-    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .options {
+    max-height: 10rem;
   }
 }
 </style>
