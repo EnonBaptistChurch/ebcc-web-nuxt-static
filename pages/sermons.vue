@@ -80,7 +80,7 @@ const choosePodcast = (item: PodcastItem) => {
 .sermons-page {
   max-width: 760px;
   margin: 0 auto;
-  padding: 2rem 1rem 3rem;
+  padding: 0rem 1rem 0rem;
 }
 
 .page-header {
@@ -144,7 +144,7 @@ const choosePodcast = (item: PodcastItem) => {
 @media (min-width: 1024px) {
   .sermons-page {
     max-width: 1120px;
-    padding: 3rem 2rem 4rem;
+    padding: 2rem 2rem 4rem;
   }
 
   .page-header {
