@@ -2,7 +2,7 @@
   <div class="audio-player" id="audio-player">
     <p class="now-playing">Now playing</p>
 
-    <h2 class="title">{{ src.title }}</h2>
+    <h2 class="title">{{ src.parsedSnippet?.title }}</h2>
 
     <p v-if="src.parsedSnippet?.speaker?.name" class="speaker">
       {{ src.parsedSnippet.speaker.name }}
@@ -13,12 +13,15 @@
     </p>
 
     <p v-if="src.parsedSnippet?.formattedDate" class="meta">
-      {{ getUkDateString(src.parsedSnippet.formattedDate) }}
-      <span v-if="src.parsedSnippet?.service" aria-hidden="true">·</span>
-      {{ src.parsedSnippet?.service }}
+      <span class="date">{{ getUkDateString(src.parsedSnippet.formattedDate) }}</span>
+      <span v-if="src.parsedSnippet?.service" class="meta-dot" aria-hidden="true">·</span>
+      <span v-if="src.parsedSnippet?.service" class="service">{{ src.parsedSnippet.service }}</span>
     </p>
 
     <div class="progress">
+      <span class="time current-time">
+        {{ props.player.formatTime(props.player.currentTime.value) }}
+      </span>
       <input
         type="range"
         min="0"
@@ -29,10 +32,9 @@
         aria-label="Seek"
         @input="onSeek"
       />
-      <div class="time-container">
-        <span>{{ props.player.formatTime(props.player.currentTime.value) }}</span>
-        <span>{{ props.player.formatTime(props.player.duration.value) }}</span>
-      </div>
+      <span class="time total-time">
+        {{ props.player.formatTime(props.player.duration.value) }}
+      </span>
     </div>
 
     <div class="controls">
@@ -94,7 +96,7 @@ import PlayIcon from './audio/icons/PlayIcon.vue';
 import PauseIcon from './audio/icons/PauseIcon.vue';
 import ForwardIcon from './audio/icons/ForwardIcon.vue';
 
-import type { PodcastItem } from '@/types/SermonPodcasts';
+import type { PodcastItem } from '~/types/SermonPodcasts';
 import { getUkDateString } from '../../composables/useDateToText';
 import { useAudioPlayer } from '../../composables/useAudioPlayer';
 
@@ -148,7 +150,7 @@ const changeVolume = (e: Event) => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.5rem 1.5rem 1.25rem;
+  padding: 0.5rem 1.5rem 0.5rem;
   border-radius: 1.25rem;
 
   background:
@@ -195,6 +197,10 @@ const changeVolume = (e: Event) => {
 }
 
 .meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.35rem;
   margin: 0.4rem 0 0;
   font-size: 0.85rem;
   font-weight: 500;
@@ -202,20 +208,33 @@ const changeVolume = (e: Event) => {
   text-align: center;
 }
 
-/* progress */
-.progress {
-  width: 100%;
-  margin-top: 1.25rem;
+.meta .date,
+.meta .service {
+  white-space: nowrap;
 }
 
-.time-container {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.35rem;
+@media (max-width: 480px) {
+  .meta-dot {
+    display: none;
+  }
+}
+
+/* progress */
+.progress {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.time {
   font-size: 0.8rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: #6b6b6b;
+  white-space: nowrap;
 }
 
 /* shared range-slider styling, filled up to --progress */
@@ -265,7 +284,6 @@ input[type='range']:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 1.25rem;
-  margin-top: 1rem;
 }
 
 .icon-btn,
@@ -317,7 +335,7 @@ input[type='range']:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
 .volume-slider {
@@ -335,6 +353,29 @@ input[type='range']:focus-visible {
 @media (max-width: 480px) {
   .audio-player {
     padding: 1.25rem 1rem 1rem;
+  }
+
+  .progress {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 0.35rem;
+    column-gap: 0;
+  }
+
+  .progress input[type='range'] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .current-time {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .total-time {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
   }
 
   .controls {
