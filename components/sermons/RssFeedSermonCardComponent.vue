@@ -1,31 +1,56 @@
 <template>
   <article class="card" :class="{ chosen: chosenPodcast }">
-    <span class="duration">
-      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.1.8-1.3-4.5-2.7V7z"
-        />
-      </svg>
-      {{ episode.itunes.duration }}
-    </span>
-
     <div class="main">
-      <button
-        type="button"
-        class="thumbnail"
-        :aria-label="isPlayingThis ? 'Pause episode' : 'Play episode'"
-        @click="play(episode)"
-      >
-        <img :src="episode.itunes.image" alt="" loading="lazy" />
-        <span class="play-button" :class="{ active: isPlayingThis }">
-          <component :is="isPlayingThis ? PauseIcon : PlayIcon" width="16" height="16" fill="#fff" />
+      <div class="media">
+        <button
+          type="button"
+          class="thumbnail"
+          :aria-label="isPlayingThis ? 'Pause episode' : 'Play episode'"
+          @click="play(episode)"
+        >
+          <img :src="episode.itunes.image" alt="" loading="lazy" />
+          <span class="play-button" :class="{ active: isPlayingThis }">
+            <component :is="isPlayingThis ? PauseIcon : PlayIcon" width="16" height="16" fill="#fff" />
+          </span>
+        </button>
+
+        <span
+          v-if="episode.itunes.duration"
+          class="duration duration-below"
+          :title="episode.itunes.duration"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.1.8-1.3-4.5-2.7V7z"
+            />
+          </svg>
+          {{ shortDuration }}
         </span>
-      </button>
+      </div>
 
       <div class="info">
+        <div class="card-header">
+          <h2 class="card-title" :title="snippet ? snippet.title : episode.title">
+            {{ displayTitle }}
+          </h2>
+
+          <span
+            v-if="episode.itunes.duration"
+            class="duration duration-top"
+            :title="episode.itunes.duration"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.1.8-1.3-4.5-2.7V7z"
+              />
+            </svg>
+            {{ episode.itunes.duration }}
+          </span>
+        </div>
+
         <template v-if="snippet">
-          <h2 class="card-title" :title="snippet.title">{{ displayTitle }}</h2>
           <p v-if="snippet.passage" class="card-passage">{{ snippet.passage }}</p>
 
           <p class="card-speaker">
@@ -70,8 +95,6 @@
             <li v-for="s in seriesList" :key="s" class="tag">{{ s }}</li>
           </ul>
         </template>
-
-        <h2 v-else class="card-title">{{ episode.title }}</h2>
       </div>
     </div>
 
@@ -123,6 +146,39 @@ const displayTitle = computed(
   () => snippet.value?.condensedTitle?.trim() || snippet.value?.title || props.episode.title,
 )
 
+// Turns "00:22:17" -> "22m", "01:12:45" -> "1h 12m", "22:17" -> "22m"
+const shortDuration = computed(() => {
+  const raw = props.episode.itunes.duration?.trim()
+  if (!raw) return ''
+
+  const parts = raw.split(':').map(Number)
+  if (parts.some(Number.isNaN)) return raw
+
+  let hours = 0
+  let minutes = 0
+  let seconds = 0
+
+  if (parts.length === 3) {
+    hours = parts[0] ?? 0
+    minutes = parts[1] ?? 0
+    seconds = parts[2] ?? 0
+  } else if (parts.length === 2) {
+    minutes = parts[0] ?? 0
+    seconds = parts[1] ?? 0
+  } else {
+    seconds = parts[0] ?? 0
+  }
+
+  minutes += Math.round(seconds / 60)
+  if (minutes >= 60) {
+    hours += Math.floor(minutes / 60)
+    minutes %= 60
+  }
+
+  if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`
+  return `${Math.max(1, minutes)}m`
+})
+
 const speakerAvatar = computed(() => SPEAKER_AVATARS[snippet.value?.speaker.name ?? ''])
 
 const seriesList = computed<string[]>(() => {
@@ -144,6 +200,8 @@ function play(episode: PodcastItem) {
   --accent: #6b64c7;
   --muted: #6b6b76;
 
+  container-type: inline-size;
+  container-name: podcast-card;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -169,25 +227,21 @@ function play(episode: PodcastItem) {
 
 .main {
   display: flex;
+  align-items: flex-start;
   gap: 0.85rem;
 }
 
-/* Duration (top right) */
-.duration {
-  position: absolute;
-  top: 0.85rem;
-  right: 0.85rem;
-  display: inline-flex;
+.media {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.85rem;
-  color: #888;
+  gap: 0.35rem;
 }
 
 /* Thumbnail */
 .thumbnail {
   position: relative;
-  flex-shrink: 0;
   width: 84px;
   height: 84px;
   padding: 0;
@@ -240,24 +294,60 @@ function play(episode: PodcastItem) {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.2rem;
+  gap: 0.25rem;
 }
 
 .info p {
   margin: 0;
 }
 
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .card-title {
   margin: 0;
-  padding-right: 5rem; /* keep clear of the duration */
   font-size: clamp(0.9rem, 2.5vw, 1rem);
   font-weight: 700;
   line-height: 1.25;
   color: #1c1c28;
   display: -webkit-box;
+  -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+  overflow: hidden;
+}
+
+.duration {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: #888;
+  white-space: nowrap;
+}
+
+.duration-top {
+  padding-top: 0.1rem;
+}
+
+.duration-below {
+  display: none;
+  font-size: 0.75rem;
+}
+
+@container podcast-card (max-width: 360px) {
+  .duration-top {
+    display: none;
+  }
+
+  .duration-below {
+    display: inline-flex;
+  }
 }
 
 .card-passage {
