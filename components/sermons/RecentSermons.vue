@@ -59,7 +59,7 @@ function onSeek(e: Event) {
     <div class="title-row">
     <p class="recent-sermons__label">Latest Recorded Sermon</p>
     <span class="recent-sermons__date">
-                {{ getUkShortDateString(latest.parsedSnippet?.formattedDate ?? latest.pubDate) }}
+                {{ getUkShortDateString(latest.parsedSnippet?.formattedDate ?? latest.parsedSnippet?.date) }}
                 {{ latest.parsedSnippet?.service }}
               </span>
               </div>
