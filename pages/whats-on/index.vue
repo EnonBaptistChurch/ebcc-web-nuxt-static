@@ -49,7 +49,20 @@
 
               <div class="meeting-main">
                 <span class="meeting-time">{{ event.time }}</span>
-                <NuxtLink :to="event.url" class="event-title">{{ event.title }}</NuxtLink>
+
+                <NuxtLink
+                  v-if="event.url"
+                  :to="event.url"
+                  :target="isExternalUrl(event.url) ? '_blank' : undefined"
+                  :rel="isExternalUrl(event.url) ? 'noopener noreferrer' : undefined"
+                  class="event-title is-link"
+                >
+                  <span class="event-title-text">{{ event.title }}</span>
+                </NuxtLink>
+                <span v-else class="event-title">
+                  <span class="event-title-text">{{ event.title }}</span>
+                </span>
+
                 <span v-if="event.note" class="event-note">{{ event.note }}</span>
 
                 <p v-if="event.description" class="event-description">
@@ -61,6 +74,8 @@
                     v-for="(link, idx) in event.additionalLinks"
                     :key="idx"
                     :to="link.url"
+                    :target="isExternalUrl(link.url) ? '_blank' : undefined"
+                    :rel="isExternalUrl(link.url) ? 'noopener noreferrer' : undefined"
                     class="card-link"
                   >
                     {{ link.text }}
@@ -105,6 +120,10 @@ useHead({
     }
   ]
 });
+
+function isExternalUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
 
 const tabs = [
   { id: 'weekly', label: 'Weekly Meetings' },
@@ -200,7 +219,6 @@ const eventsByDay = computed(() => {
 .weekly-column,
 .calendar-column {
   min-width: 0;
-  
 }
 
 /* Small screens: the tabs label each panel, so the heading is screen-reader only */
@@ -304,8 +322,13 @@ const eventsByDay = computed(() => {
   color: #0f172a;
 }
 
-.event-title:hover {
+.event-title.is-link:hover,
+.event-title.is-link:focus-visible {
   color: #0284c7;
+}
+
+.event-title.is-link:hover .event-title-text,
+.event-title.is-link:focus-visible .event-title-text {
   text-decoration: underline;
 }
 
@@ -406,7 +429,6 @@ const eventsByDay = computed(() => {
     min-height: 0;
     overflow-y: auto;
     padding-right: 0.25rem;
-    
   }
 }
 
