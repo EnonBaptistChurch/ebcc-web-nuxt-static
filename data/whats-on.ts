@@ -23,7 +23,7 @@ export const eventCardsData: EventCardItem[] = [
     time: '9.45am',
     title: 'Sunday Club',
     url: '/whats-on/sunday-club/',
-    image: '/images/events/SCP-2026-07-12/4-320.webp',
+    image: '/images/events/SCP-2026-07-12/4-768.webp',
     note: 'for children aged 4 to 15'
   },
   {
