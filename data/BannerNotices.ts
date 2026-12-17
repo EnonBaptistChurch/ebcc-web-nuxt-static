@@ -143,7 +143,7 @@ export const bannerNotices: BannerNotice[] = [
     linkText: 'View Christmas Carol Service details',
   },
   {
-    message: 'Christmas Family Service: Sunday, 20 December: 11:15pm.',
+    message: 'Christmas Family Service: Sunday, 20 December: 11:15am.',
     startDate: '2026-12-13',
     endDate: '2026-12-20',
     endTime: '12:00',
