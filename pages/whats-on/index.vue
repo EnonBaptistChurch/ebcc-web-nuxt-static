@@ -200,6 +200,7 @@ const eventsByDay = computed(() => {
 .weekly-column,
 .calendar-column {
   min-width: 0;
+  
 }
 
 /* Small screens: the tabs label each panel, so the heading is screen-reader only */
@@ -247,13 +248,13 @@ const eventsByDay = computed(() => {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .meeting-item {
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
+  gap: 0.25rem;
   min-width: 0;
   min-height: 88px;
   overflow: hidden; /* clips the photo to the tile's rounded corners */
@@ -284,7 +285,7 @@ const eventsByDay = computed(() => {
 .meeting-main {
   flex: 1;
   min-width: 0;
-  padding: 0.7rem;
+  padding: 0.5rem;
 }
 
 .meeting-time {
@@ -385,7 +386,8 @@ const eventsByDay = computed(() => {
   .calendar-column {
     position: relative;
     min-height: 24rem;
-    border-left: 1px solid #e2e8f0;
+    border-left: 1px solid #64748b;
+    margin-bottom: 1.5rem;
   }
 
   .calendar-inner {
@@ -404,6 +406,7 @@ const eventsByDay = computed(() => {
     min-height: 0;
     overflow-y: auto;
     padding-right: 0.25rem;
+    
   }
 }
 
