@@ -27,6 +27,13 @@ export const eventCardsData: EventCardItem[] = [
     note: 'for children aged 4 to 15'
   },
   {
+    id: 'ypf',
+    day: 'Sunday',
+    time: '9.45am',
+    title: 'YPF',
+    // url: '/whats-on/ypf/',
+  },
+  {
     id: 'morning-worship',
     day: 'Sunday',
     time: '11.15am',
