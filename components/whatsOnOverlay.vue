@@ -26,8 +26,13 @@ const items = computed(() => {
       <ul class="next-list">
         <li v-for="e in items" :key="e.key" :data-category="e.category" :class="{ 'is-cancelled': e.cancelled }">
           <NuxtLink class="next-item" :to="e.href ?? '/whats-on/'">
-            <span v-if="e.cancelled" class="next-cancelled">Cancelled</span>
-            <span class="next-when">{{ formatDay(e.date, now.date) }} · {{ formatTime(e.time) }}</span>
+            <span class="next-when">
+              <span v-if="e.cancelled" class="next-cancelled">
+                <span class="next-cancelled__full">Cancelled</span>
+                <span class="next-cancelled__short" aria-hidden="true">✕</span>
+              </span>
+              <span class="next-date">{{ formatDay(e.date, now.date) }}<template v-if="!e.cancelled"> · {{ formatTime(e.time) }}</template></span>
+            </span>
             <span class="next-title">
               {{ e.title }}
               <span v-if="(e.audience || e.detail) && !e.cancelled" class="next-audience">{{ e.audience || e.detail }}</span>
@@ -102,8 +107,18 @@ const items = computed(() => {
 .next-list li[data-category='service'] { --tint: 170 200 230; --stripe: 0.4; }
 .next-list li[data-category='kids']    { --tint: 240 205 170; --stripe: 0.4; }
 
-/* Cancelled events go grey, whatever their category (must come after the rules above) */
+/* Cancelled events go grey with a soft red underline, whatever their category (must come after the rules above) */
 .next-list li.is-cancelled { --tint: 150 150 150; --stripe: 0.4; }
+
+.is-cancelled .next-item {
+  /* faint diagonal hatching so a cancelled segment reads as "off" at a glance */
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.07) 0 5px,
+    transparent 5px 10px
+  );
+  box-shadow: inset 0 -2px 0 rgb(235 100 90 / 0.85);
+}
 
 .next-list li + li .next-item {
   border-left: 1px solid rgb(255 255 255 / 0.2);
@@ -140,7 +155,7 @@ const items = computed(() => {
 }
 
 .next-title {
-  font-size: clamp(0.75rem, 0.4rem + 1.4cqi, 0.9rem);
+  font-size: clamp(0.65rem, 0.4rem + 1.4cqi, 0.9rem);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -153,31 +168,76 @@ const items = computed(() => {
   opacity: 0.85;
 }
 
-/* Cancelled: small pale-red pill, crossed-out date/time and title */
+/*
+  Cancelled: the pill sits on the same line as the date (time is dropped), so a
+  cancelled segment is never taller than its neighbours. The line is kept to one
+  row and clipped rather than wrapped, which would grow the bar.
+*/
+.is-cancelled .next-when {
+  white-space: nowrap;
+}
+
+/* inline-block so the strike-through on the date doesn't run through the pill */
 .next-cancelled {
-  align-self: flex-start;
-  margin-bottom: 0.1rem;
-  padding: 0 0.35rem;
-  border-radius: 0.25rem;
-  background: #ffd7d3;
-  color: #8c1d18;
-  font-size: clamp(0.55rem, 0.25rem + 1cqi, 0.68rem);
+  position: relative;
+  display: inline-block;
+  margin-right: 0.4em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  background: rgb(214 69 58 / 0.92);
+  color: #fff;
+  font-size: 0.78em;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 1.5;
+  letter-spacing: 0.07em;
+  line-height: 1.25;
   text-transform: uppercase;
 }
 
-.is-cancelled .next-when,
-.is-cancelled .next-title {
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
+/* Short "✕" version, only shown when the bar is too narrow for the full word */
+.next-cancelled__short {
+  display: none;
 }
 
-.is-cancelled .next-when,
+.is-cancelled .next-date,
+.is-cancelled .next-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+  text-decoration-color: #111111;
+  font-weight: 200;
+}
+
+.is-cancelled .next-date {
+  opacity: 0.75;
+}
+
 .is-cancelled .next-title,
 .is-cancelled .next-audience {
-  opacity: 0.85;
+  opacity: 0.8;
+}
+
+/*
+  Narrow bars (roughly under 512px wide, where each segment is under 9rem):
+  "Cancelled" + the day no longer fit on one line, so show a compact ✕ badge
+  instead. The word stays in the page for screen readers.
+*/
+@container (max-width: 32rem) {
+  .next-cancelled {
+    padding: 0 0.5em;
+    letter-spacing: 0;
+  }
+
+  .next-cancelled__full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .next-cancelled__short {
+    display: inline;
+  }
 }
 
 /* "See more" tile: same look as a segment, neutral tint, fixed width */
