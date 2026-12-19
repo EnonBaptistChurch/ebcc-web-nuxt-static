@@ -8,6 +8,8 @@ const EXTRAS: { match: string; category: EventCategory; audience?: string; href?
     { match: 'Sunday Club', category: 'kids', audience: 'Ages 4–15', href: '/whats-on/sunday-club/' },
     { match: 'First Steps', category: 'kids', audience: 'Baby & Toddler group', href: '/whats-on/first-steps/' },
     { match: 'Discoverers', category: 'kids', audience: 'Ages 11–16', href: '/whats-on/youth/' },
+    // TODO: confirm the YPF age range, and add href: '/whats-on/ypf/' once the page exists
+    { match: 'YPF', category: 'kids', audience: 'Ages 10–16' },
     { match: 'Morning Service', category: 'service', href: '/whats-on/sunday-services/' },
     { match: 'Evening Service', category: 'service', href: '/whats-on/sunday-services/' },
     { match: "Lord's Supper", category: 'service', href: '/whats-on/sunday-services/' },
