@@ -4,11 +4,6 @@ import raw from '../data/calendar-events.json' // adjust to wherever your build 
 
 export type EventCategory = 'service' | 'kids' | 'study' | 'ladies' | 'community' | 'other'
 
-export interface EventOccurrence {
-    // ...existing fields
-    category: EventCategory
-}
-
 const EXTRAS: { match: string; category: EventCategory; audience?: string; href?: string }[] = [
     { match: 'Sunday Club', category: 'kids', audience: 'Ages 4–15', href: '/whats-on/sunday-club/' },
     { match: 'First Steps', category: 'kids', audience: 'Baby & Toddler group', href: '/whats-on/first-steps/' },
@@ -23,6 +18,7 @@ const EXTRAS: { match: string; category: EventCategory; audience?: string; href?
     { match: 'Ladies Bible Study', category: 'ladies', href: '/whats-on/ladies-meetings/' },
     { match: 'Coffee Morning', category: 'community', href: '/whats-on/coffee-morning/' },
 ]
+
 export interface EventOccurrence {
     key: string
     title: string
@@ -32,6 +28,8 @@ export interface EventOccurrence {
     date: string // YYYY-MM-DD, UK date
     time: string // HH:mm, UK time
     end?: string // calendar-events.json has no end times yet; supported if you add them
+    category: EventCategory
+    cancelled?: boolean // set by fetch-calendar.ts when the calendar title started with "No "
 }
 
 interface CalendarEvent {
@@ -39,6 +37,7 @@ interface CalendarEvent {
     date: string
     time: string
     end?: string
+    cancelled?: boolean
 }
 
 
@@ -58,7 +57,8 @@ const events: EventOccurrence[] = (raw.events as CalendarEvent[])
             date: e.date,
             time: e.time,
             end: e.end,
-            category: extra?.category ?? 'other'
+            category: extra?.category ?? 'other',
+            ...(e.cancelled ? { cancelled: true } : {}),
         }
     })
 // Current UK date and time, whatever timezone the visitor's device is in

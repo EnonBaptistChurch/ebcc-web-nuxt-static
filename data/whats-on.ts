@@ -14,6 +14,7 @@ export interface EventCardItem {
   description?: string;
   note?: string;
   additionalLinks?: EventLink[];
+  cancelled?: boolean;
 }
 
 export const eventCardsData: EventCardItem[] = [

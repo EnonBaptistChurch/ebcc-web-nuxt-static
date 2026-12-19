@@ -8,6 +8,9 @@
 //
 // - Handles repeating events (RRULE), removed dates (EXDATE), edited/moved
 //   occurrences and cancelled events, so the calendar is the one place to edit.
+// - Events whose title starts with "No " (e.g. "No Coffee Morning") are kept, the
+//   "No " is stripped from the title, and they are flagged with cancelled: true so
+//   the site can show a "Cancelled" label.
 // - If the download fails, the last saved JSON is kept so the build never breaks.
 // - For testing without the network:  CALENDAR_ICS_FILE=./sample.ics npm run fetch-calendar
 // - Needs:  npm i -D node-ical
@@ -37,7 +40,12 @@ interface CalendarEvent {
   date: string;
   /** 'HH:MM' (UK time); left out for all-day events */
   time?: string;
+  /** true when the calendar title started with "No " (e.g. "No Coffee Morning") */
+  cancelled?: boolean;
 }
+
+// Matches titles like "No Coffee Morning" but not "Nobody's Perfect" or "Noah's Ark Club"
+const NO_PREFIX = /^no\s+/i;
 
 const londonDay = (d: Date): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(d);
@@ -70,11 +78,23 @@ const expandEvents = (icsText: string, now: Date = new Date()): CalendarEvent[] 
 
   const add = (start: Date, ev: any, dateOnly: boolean) => {
     const date = dateOnly ? start.toISOString().slice(0, 10) : londonDay(start);
-    const title = text(ev.summary).trim();
+    let title = text(ev.summary).trim();
+    const isNo = NO_PREFIX.test(title);
+    if (isNo) title = title.replace(NO_PREFIX, '').trim();
     if (!title || date < today) return;
+
     const key = `${date}|${title.toLowerCase()}`;
-    if (found.has(key)) return;
-    found.set(key, { title, date, ...(dateOnly ? {} : { time: londonTime(start) }) });
+    const existing = found.get(key);
+    // Keep the first one seen, unless this is a "No ..." entry replacing a normal one
+    // for the same day, in which case the cancellation wins.
+    if (existing && !(isNo && !existing.cancelled)) return;
+
+    found.set(key, {
+      title,
+      date,
+      ...(dateOnly ? {} : { time: londonTime(start) }),
+      ...(isNo ? { cancelled: true } : {})
+    });
   };
 
   for (const item of Object.values(ical.sync.parseICS(icsText)) as any[]) {
