@@ -23,6 +23,10 @@ const items = computed(() => {
 const MERGE_TITLES = ['sunday club', 'ypf']
 const isMergeable = (title: string) => MERGE_TITLES.some((m) => title.trim().toLowerCase().startsWith(m))
 
+// Stops "Ages 4–15" breaking after the dash: it wraps as "Ages" / "4–15" instead of "Ages 4–" / "15".
+// (U+2060 is an invisible word joiner placed between the dash and the number.)
+const keepRange = (s: string) => s.replace(/([–-])(?=\d)/g, '$1\u2060')
+
 interface BarItem {
   key: string
   date: string
@@ -30,7 +34,7 @@ interface BarItem {
   href?: string
   category: string
   audience?: string
-  names: { title: string; cancelled: boolean; href?: string }[]
+  names: { title: string; cancelled: boolean; href?: string; audience?: string }[]
   cancelled: boolean // every event in the segment is cancelled
   partial: boolean // some, but not all, are cancelled
 }
@@ -40,14 +44,13 @@ const bar = computed<BarItem[]>(() => {
   const slots = new Map<string, BarItem>()
 
   for (const e of items.value) {
-    const name = { title: e.title, cancelled: !!e.cancelled, href: e.href }
+    const name = { title: e.title, cancelled: !!e.cancelled, href: e.href, audience: e.audience || e.detail }
 
     if (isMergeable(e.title)) {
       const slot = `${e.date}|${e.time}`
       const existing = slots.get(slot)
       if (existing) {
         existing.names.push(name)
-        existing.href ??= e.href
         if (existing.category === 'other') existing.category = e.category
         continue
       }
@@ -104,33 +107,41 @@ const linkLabel = (b: BarItem) =>
   <section v-if="bar.length" class="next-events" aria-label="Coming up at Enon">
     <div class="next-bar">
       <ul class="next-list">
-        <li v-for="b in bar" :key="b.key" :data-category="b.category" :class="{ 'is-cancelled': b.cancelled }">
+        <li v-for="b in bar" :key="b.key" :data-category="b.category" :class="{ 'is-cancelled': b.cancelled, 'is-partial': b.partial, 'is-merged': b.names.length > 1 }">
           <div class="next-item">
-            <!-- Whole-segment link. Names with their own page sit on top of it (see .next-name--link). -->
+            <!-- Whole-segment link. A single event goes to its own page. A merged segment (Sunday Club + YPF)
+                 goes to What's On, because it belongs to neither event: each name links to its own page via
+                 its cell, which sits on top of this link (see .next-cell). -->
             <NuxtLink
               class="next-stretch"
-              :to="b.href ?? '/whats-on/'"
+              :to="(b.names.length === 1 && b.href) || '/whats-on/'"
               :aria-label="linkLabel(b)"
               :aria-hidden="hasNameLinks(b) ? 'true' : undefined"
               :tabindex="hasNameLinks(b) ? -1 : undefined"
             />
             <span class="next-when">
-              <span v-if="b.cancelled" class="next-cancelled next-cancelled--inline">Cancelled</span>
-              <span class="next-date">{{ formatDay(b.date, now.date) }}<template v-if="!b.cancelled"> · {{ formatTime(b.time) }}</template></span>
+              <span v-if="b.cancelled && b.names.length === 1" class="next-cancelled next-cancelled--inline">Cancelled</span>
+              <span class="next-date">{{ formatDay(b.date, now.date) }}<template v-if="!b.cancelled || b.names.length > 1"> · {{ formatTime(b.time) }}</template></span>
             </span>
-            <span class="next-title" :class="{ 'next-title--multi': b.names.length > 1 }">
-              <span v-for="(n, i) in b.names" :key="i" class="next-row">
-                <NuxtLink
-                  v-if="b.names.length > 1 && n.href"
-                  :to="n.href"
-                  class="next-name next-name--link"
-                  :class="{ 'is-struck': b.partial && n.cancelled }"
-                >{{ n.title }}</NuxtLink>
-                <span v-else class="next-name" :class="{ 'is-struck': b.partial && n.cancelled }">{{ n.title }}</span>
-                <span v-if="b.partial && n.cancelled" class="next-cancelled next-cancelled--tag">Cancelled</span>
-                <span v-if="i < b.names.length - 1" class="next-sep">|</span>
-              </span>
-              <span v-if="b.audience && !b.cancelled" class="next-audience">{{ b.audience }}</span>
+            <span v-if="b.names.length === 1" class="next-title">
+              <span class="next-name">{{ b.names[0]?.title }}</span>
+              <span v-if="b.audience && !b.cancelled" class="next-audience">{{ keepRange(b.audience) }}</span>
+            </span>
+
+            <!-- Merged events (Sunday Club + YPF): a mini table, one cell per event -->
+            <span v-else class="next-cells">
+              <template v-for="(n, i) in b.names" :key="i">
+                <NuxtLink v-if="n.href" :to="n.href" class="next-cell">
+                  <span class="next-name" :class="{ 'is-struck': b.partial && n.cancelled }">{{ n.title }}</span>
+                  <span v-if="b.partial && n.cancelled" class="next-cancelled next-cancelled--tag">Cancelled</span>
+                  <span v-if="n.audience && !n.cancelled" class="next-audience">{{ keepRange(n.audience) }}</span>
+                </NuxtLink>
+                <span v-else class="next-cell">
+                  <span class="next-name" :class="{ 'is-struck': b.partial && n.cancelled }">{{ n.title }}</span>
+                  <span v-if="b.partial && n.cancelled" class="next-cancelled next-cancelled--tag">Cancelled</span>
+                  <span v-if="n.audience && !n.cancelled" class="next-audience">{{ keepRange(n.audience) }}</span>
+                </span>
+              </template>
             </span>
             <span v-if="b.cancelled" class="next-cancelled next-cancelled--below">Cancelled</span>
           </div>
@@ -160,7 +171,7 @@ const linkLabel = (b: BarItem) =>
   position: absolute;
   inset: 0 0 auto;
   z-index: 2;
-  container-type: inline-size;
+  container: bar / inline-size;
   padding: 0 0 3rem;
   background: linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent);
   color: #fff;
@@ -178,6 +189,7 @@ const linkLabel = (b: BarItem) =>
 }
 
 .next-list {
+  --cq: 1cqi; /* the bar's 1%, frozen here so text inside the tile containers still scales with the bar */
   flex: 1;
   min-width: 0;
   display: grid;
@@ -191,6 +203,7 @@ const linkLabel = (b: BarItem) =>
 }
 
 .next-list li {
+  container: tile / inline-size; /* partly cancelled tiles lay out by their own width */
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -234,7 +247,7 @@ const linkLabel = (b: BarItem) =>
   flex-direction: column;
   flex: 1;
   gap: 0.1rem;
-  padding: 0.45rem clamp(0.3rem, 1.6cqi, 0.8rem);
+  padding: 0.45rem clamp(0.3rem, var(--cq) * 1.6, 0.8rem);
   color: #fff;
   text-decoration: none;
   background: rgb(var(--tint) / 0.25);
@@ -260,20 +273,21 @@ const linkLabel = (b: BarItem) =>
 }
 
 .next-when {
-  font-size: clamp(0.62rem, 0.3rem + 1.2cqi, 0.8rem);
+  font-size: clamp(0.62rem, 0.3rem + var(--cq) * 1.2, 0.8rem);
   line-height: 1.25;
   opacity: 0.85;
 }
 
-.next-title {
-  font-size: clamp(0.65rem, 0.4rem + 1.4cqi, 0.9rem);
+.next-title,
+.next-cell {
+  font-size: clamp(0.65rem, 0.4rem + var(--cq) * 1.4, 0.9rem);
   font-weight: 700;
   line-height: 1.2;
 }
 
 /* Nested inside .next-title, so reset the weight it would otherwise inherit */
 .next-audience {
-  font-size: clamp(0.62rem, 0.28rem + 1.1cqi, 0.76rem);
+  font-size: clamp(0.62rem, 0.28rem + var(--cq) * 1.1, 0.76rem);
   font-weight: 400;
   line-height: 1.25;
   opacity: 0.85;
@@ -313,12 +327,10 @@ const linkLabel = (b: BarItem) =>
   line-height: 1.3;
 }
 
-/* .next-name and .next-sep are listed too: a strike on .next-title doesn't reach inside inline-block rows */
+/* .next-name is listed too: merged cells aren't inside .next-title, so a strike there wouldn't reach them */
 .is-cancelled .next-date,
 .is-cancelled .next-title,
-.is-cancelled .next-name,
-.is-cancelled .next-sep,
-.next-name.is-struck {
+.is-cancelled .next-name {
   text-decoration: line-through;
   text-decoration-thickness: 3px;
   text-decoration-color: #111111;
@@ -330,45 +342,178 @@ const linkLabel = (b: BarItem) =>
 }
 
 .is-cancelled .next-title,
+.is-cancelled .next-cell,
 .is-cancelled .next-audience {
   opacity: 0.8;
 }
 
 /*
-  Merged segments (Sunday Club + YPF): names share a line, "Sunday Club | YPF".
-  Each name + its "|" is kept together and the line only breaks between names.
+  Both merged events cancelled (Sunday Club + YPF): keep the date and time, unstruck,
+  show both names struck through, and put a single "Cancelled" pill at the bottom,
+  beneath both. (A single cancelled event keeps its inline pill.)
 */
-.next-title--multi .next-row {
+.is-merged.is-cancelled .next-when {
+  white-space: normal;
+}
+
+.is-merged.is-cancelled .next-date {
+  text-decoration: none;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.is-merged .next-cancelled--below {
   display: inline-block;
-  margin-right: 0.3em;
+  align-self: center;
+  margin-right: 0; /* the pill's usual right margin would pull it off-centre */
 }
 
-.next-sep {
-  margin-left: 0.3em;
-  opacity: 0.6;
+/*
+  Merged segments (Sunday Club + YPF): a mini table. One row of equal cells with a
+  thin divider between them. A cell with its own page is a link that sits above the
+  whole-segment link; a cell without one lets clicks fall through to it.
+*/
+.next-cells {
+  display: flex;
+  align-items: stretch;
 }
 
-/* A name with its own page: a link that sits above the whole-segment link */
-.next-name--link {
-  position: relative;
-  z-index: 1;
+.next-cell {
+  flex: 1 1 0;
+  min-width: 0;
   color: inherit;
   text-decoration: none;
 }
 
-.next-list li:not(.is-cancelled) .next-name--link:not(.is-struck):hover,
-.next-name--link:focus-visible {
+a.next-cell {
+  position: relative;
+  z-index: 1;
+}
+
+/* Each cell's audience (e.g. "Ages 4–15") sits under its name and wraps within the cell */
+.next-cell .next-audience {
+  display: block;
+  margin-top: 0.1rem;
+}
+
+.next-cell + .next-cell {
+  margin-left: 0.5rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid rgb(255 255 255 / 0.3);
+}
+
+.is-cancelled .next-cell + .next-cell {
+  border-left-color: rgb(0 0 0 / 0.2);
+}
+
+.next-list li:not(.is-cancelled) a.next-cell:hover .next-name:not(.is-struck),
+a.next-cell:focus-visible .next-name {
   text-decoration: underline;
 }
 
-/* Only one of the merged events is cancelled: strike that name and tag it */
+/*
+  Only one of the merged events is cancelled: strike that name and tag it. The tile
+  keeps its normal dark background here, so the strike is light (the dark strike
+  used on fully cancelled white tiles would be lost against it).
+*/
 .next-name.is-struck {
-  opacity: 0.8;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgb(255 190 182 / 0.95);
+  opacity: 0.75;
 }
 
 .next-cancelled--tag {
   margin: 0 0 0 0.35em;
+  font-size: 0.66em;
+  letter-spacing: 0.04em;
   vertical-align: middle;
+}
+
+/*
+  One of the two merged events is cancelled. Each cell decides for itself where the
+  pill goes: beside the name if the cell is wide enough, otherwise wrapped onto the
+  next line. (Whether the two cells share a row is decided per tile, further down.)
+*/
+.is-partial .next-cell {
+  min-width: min-content; /* a cell never shrinks below its widest item, so the pill is never cut off; the other cell gives up the space instead */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.35em;
+  row-gap: 0.1rem;
+}
+
+.is-partial .next-cell .next-cancelled--tag {
+  margin: 0;              /* spacing now comes from column-gap */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;        /* the pill can never be wider than its cell... */
+  box-sizing: border-box;
+  overflow: hidden;       /* ...so the tile's own clipping never cuts it mid-letter */
+  white-space: nowrap;
+  text-overflow: ellipsis; /* absolute last resort on a very narrow tile: "CANCE…" */
+}
+
+/* Keep the audience (e.g. "Ages 4–15") on its own row */
+.is-partial .next-cell .next-audience {
+  flex-basis: 100%;
+}
+
+/*
+  Partly cancelled tiles lay out by the tile's own width, which already reflects the bar
+  width and how many events share it (few events = wide tiles).
+  - Narrow tile (~9rem, the usual case): cells stack, with a rule between them, and the
+    audience is dropped, so the tile stays three lines like its neighbours:
+    date / Sunday Club / YPF [CANCELLED].
+  - Medium tile (11rem and up): still stacked, but there is room for "Ages 4–15" on the
+    same line as the name, so it appears there (no extra line).
+  - Wide tile (14rem and up): cells sit side by side with the vertical rule, and the
+    audience sits under the name.
+*/
+.is-partial .next-cells {
+  flex-direction: column;
+}
+
+.is-partial .next-cell + .next-cell {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+  margin-top: 0.1rem;
+  padding-top: 0.1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+}
+
+.is-partial .next-cell .next-audience {
+  display: none;
+}
+
+@container tile (min-width: 11rem) {
+  .is-partial .next-cell .next-audience {
+    display: block;
+    flex-basis: auto; /* beside the name instead of on its own row */
+    margin-top: 0;
+  }
+}
+
+@container tile (min-width: 14rem) {
+  .is-partial .next-cells {
+    flex-direction: row;
+  }
+
+  .is-partial .next-cell + .next-cell {
+    margin-left: 0.5rem;
+    padding-left: 0.5rem;
+    border-left: 1px solid rgb(255 255 255 / 0.3);
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .is-partial .next-cell .next-audience {
+    flex-basis: 100%; /* under the name */
+    margin-top: 0.1rem;
+  }
 }
 
 /*
@@ -376,13 +521,58 @@ const linkLabel = (b: BarItem) =>
   "Cancelled" + the day no longer fit on one line, so the pill moves underneath
   the title instead. This makes cancelled segments one line taller on mobile.
 */
-@container (max-width: 32rem) {
+@container bar (max-width: 32rem) {
   .next-cancelled--inline {
     display: none;
   }
 
   .next-cancelled--below {
     display: inline-block;
+  }
+
+  /* Merged cells are too narrow side by side here, so the table's rows stack */
+  .next-cells {
+    flex-direction: column;
+  }
+
+  .next-cell + .next-cell {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+    margin-top: 0.15rem;
+    padding-top: 0.15rem;
+    border-top: 1px solid rgb(255 255 255 / 0.3);
+  }
+
+  .is-cancelled .next-cell + .next-cell {
+    border-top-color: rgb(0 0 0 / 0.2);
+  }
+
+  /*
+    Everything in the tile is cancelled, so there's no point in a table here: the
+    stacked rows and divider just read as extra strike-through lines. Run the names
+    together on one line instead, "Sunday Club | YPF", as a single struck title.
+  */
+  .is-cancelled .next-cells {
+    display: block;
+  }
+
+  .is-cancelled .next-cell {
+    display: inline;
+  }
+
+  .is-cancelled .next-cell + .next-cell {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .is-cancelled .next-cell:not(:last-child)::after {
+    content: ' | ';
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+    text-decoration-color: #111111;
+    font-weight: 200;
   }
 }
 
@@ -461,5 +651,14 @@ const linkLabel = (b: BarItem) =>
   .next-more-sub {
     display: none;
   }
+}
+</style>
+
+<style>
+/* Lets --cq (see .next-list) hold the bar's 1cqi as a fixed length for everything inside the tiles */
+@property --cq {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 </style>
