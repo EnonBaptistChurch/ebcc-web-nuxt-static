@@ -140,7 +140,7 @@ const items = computed(() => {
 }
 
 .next-title {
-  font-size: clamp(0.65rem, 0.4rem + 1.4cqi, 0.75rem);
+  font-size: clamp(0.75rem, 0.4rem + 1.4cqi, 0.9rem);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -177,7 +177,7 @@ const items = computed(() => {
 .is-cancelled .next-when,
 .is-cancelled .next-title,
 .is-cancelled .next-audience {
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 /* "See more" tile: same look as a segment, neutral tint, fixed width */
