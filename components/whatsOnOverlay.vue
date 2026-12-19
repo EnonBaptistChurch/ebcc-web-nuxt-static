@@ -24,12 +24,13 @@ const items = computed(() => {
   <section v-if="items.length" class="next-events" aria-label="Coming up at Enon">
     <div class="next-bar">
       <ul class="next-list">
-        <li v-for="e in items" :key="e.key" :data-category="e.category">
+        <li v-for="e in items" :key="e.key" :data-category="e.category" :class="{ 'is-cancelled': e.cancelled }">
           <NuxtLink class="next-item" :to="e.href ?? '/whats-on/'">
+            <span v-if="e.cancelled" class="next-cancelled">Cancelled</span>
             <span class="next-when">{{ formatDay(e.date, now.date) }} · {{ formatTime(e.time) }}</span>
             <span class="next-title">
               {{ e.title }}
-              <span v-if="e.audience || e.detail" class="next-audience">{{ e.audience || e.detail }}</span>
+              <span v-if="(e.audience || e.detail) && !e.cancelled" class="next-audience">{{ e.audience || e.detail }}</span>
             </span>
           </NuxtLink>
         </li>
@@ -101,6 +102,9 @@ const items = computed(() => {
 .next-list li[data-category='service'] { --tint: 170 200 230; --stripe: 0.4; }
 .next-list li[data-category='kids']    { --tint: 240 205 170; --stripe: 0.4; }
 
+/* Cancelled events go grey, whatever their category (must come after the rules above) */
+.next-list li.is-cancelled { --tint: 150 150 150; --stripe: 0.4; }
+
 .next-list li + li .next-item {
   border-left: 1px solid rgb(255 255 255 / 0.2);
 }
@@ -147,6 +151,33 @@ const items = computed(() => {
   font-weight: 400;
   line-height: 1.25;
   opacity: 0.85;
+}
+
+/* Cancelled: small pale-red pill, crossed-out date/time and title */
+.next-cancelled {
+  align-self: flex-start;
+  margin-bottom: 0.1rem;
+  padding: 0 0.35rem;
+  border-radius: 0.25rem;
+  background: #ffd7d3;
+  color: #8c1d18;
+  font-size: clamp(0.55rem, 0.25rem + 1cqi, 0.68rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.is-cancelled .next-when,
+.is-cancelled .next-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.is-cancelled .next-when,
+.is-cancelled .next-title,
+.is-cancelled .next-audience {
+  opacity: 0.7;
 }
 
 /* "See more" tile: same look as a segment, neutral tint, fixed width */
