@@ -33,7 +33,12 @@
       >
         <h2 class="column-heading">Weekly Meetings</h2>
 
-        <div v-for="group in eventsByDay" :key="group.day" class="day-section">
+        <div
+          v-for="group in eventsByDay"
+          :key="group.day"
+          class="day-section"
+          :class="{ 'is-picture-row': group.day === 'Sunday' }"
+        >
           <h3 class="day-title">{{ group.day }}</h3>
 
           <ul class="meeting-grid">
@@ -274,7 +279,6 @@ const eventsByDay = computed(() => {
   align-items: flex-start;
   gap: 0.25rem;
   min-width: 0;
-  min-height: 88px;
   overflow: hidden; /* clips the photo to the tile's rounded corners */
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
@@ -387,6 +391,30 @@ const eventsByDay = computed(() => {
   /* Both panels always visible here, whatever tab was last picked */
   .is-inactive {
     display: block;
+  }
+
+  /* Picture-row variant (Sunday), wide layout only: label above,
+     all cards in one row, image on top. Below 1100px (when the tabs
+     show) Sunday uses the normal card layout like the other days. */
+  .is-picture-row {
+    grid-template-columns: 1fr;
+  }
+
+  .is-picture-row .meeting-grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+
+  .is-picture-row .meeting-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .is-picture-row .meeting-image-wrap {
+    flex: none;
+    width: 100%;
+    align-self: auto;
+    aspect-ratio: 4 / 3;
   }
 
   .column-heading {
