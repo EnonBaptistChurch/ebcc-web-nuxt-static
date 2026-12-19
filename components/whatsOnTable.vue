@@ -106,19 +106,20 @@ const days = computed(() => {
                 </div>
 
                 <ul class="cards">
-                    <li v-for="e in day.events" :key="e.key" class="card">
+                    <li v-for="e in day.events" :key="e.key" class="card" :class="{ 'card--cancelled': e.cancelled }">
                         <div v-if="e.img" class="photo" :class="{ 'photo--portrait': e.img.portrait }">
                             <img :src="e.img.src" :alt="e.img.alt" loading="lazy" />
                         </div>
 
                         <div class="body">
+                            <span v-if="e.cancelled" class="cancelled-badge">Cancelled</span>
                             <span class="time">
                                 {{ formatTime(e.time) }}<template v-if="e.end"> – {{ formatTime(e.end) }}</template>
                             </span>
                             <NuxtLink v-if="e.href" :to="e.href" class="title">{{ e.title }}</NuxtLink>
                             <span v-else class="title">{{ e.title }}</span>
-                            <span v-if="e.audience" class="audience">{{ e.audience }}</span>
-                            <span v-if="e.detail" class="detail">{{ e.detail }}</span>
+                            <span v-if="e.audience && !e.cancelled" class="audience">{{ e.audience }}</span>
+                            <span v-if="e.detail && !e.cancelled" class="detail">{{ e.detail }}</span>
                         </div>
                     </li>
                 </ul>
@@ -141,6 +142,7 @@ const days = computed(() => {
     --rule: #e3e0dc;
     --track: #d6d1ca;
     --surface: #ffffff;
+    --cancelled: #b3261e;
 }
 
 .month-divider {
@@ -300,6 +302,35 @@ a.title:focus-visible {
     margin-top: 0.3rem;
     color: var(--muted);
     font-size: 0.9rem;
+}
+
+/* Cancelled events: red badge, crossed-out time and title, muted photo */
+.cancelled-badge {
+    margin-bottom: 0.15rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 0.3rem;
+    background: var(--cancelled);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.card--cancelled .time,
+.card--cancelled .title {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.card--cancelled a.title:hover,
+.card--cancelled a.title:focus-visible {
+    text-decoration: line-through;
+}
+
+.card--cancelled .photo img {
+    filter: grayscale(1);
+    opacity: 0.55;
 }
 
 .empty {
