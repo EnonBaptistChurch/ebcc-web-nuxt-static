@@ -16,26 +16,124 @@ const items = computed(() => {
       const eventDate = new Date(`${e.date}T${e.time ?? '00:00'}`)
       return eventDate >= start && eventDate <= end
     })
-    .slice(0, props.max)
 })
+
+// Events that run in the same slot and are shown as one segment in the bar.
+// Only these titles are merged, and only when the date and time match exactly.
+const MERGE_TITLES = ['sunday club', 'ypf']
+const isMergeable = (title: string) => MERGE_TITLES.some((m) => title.trim().toLowerCase().startsWith(m))
+
+interface BarItem {
+  key: string
+  date: string
+  time: string
+  href?: string
+  category: string
+  audience?: string
+  names: { title: string; cancelled: boolean; href?: string }[]
+  cancelled: boolean // every event in the segment is cancelled
+  partial: boolean // some, but not all, are cancelled
+}
+
+const bar = computed<BarItem[]>(() => {
+  const out: BarItem[] = []
+  const slots = new Map<string, BarItem>()
+
+  for (const e of items.value) {
+    const name = { title: e.title, cancelled: !!e.cancelled, href: e.href }
+
+    if (isMergeable(e.title)) {
+      const slot = `${e.date}|${e.time}`
+      const existing = slots.get(slot)
+      if (existing) {
+        existing.names.push(name)
+        existing.href ??= e.href
+        if (existing.category === 'other') existing.category = e.category
+        continue
+      }
+      const item: BarItem = {
+        key: e.key,
+        date: e.date,
+        time: e.time,
+        href: e.href,
+        category: e.category,
+        audience: e.audience || e.detail,
+        names: [name],
+        cancelled: false,
+        partial: false,
+      }
+      slots.set(slot, item)
+      out.push(item)
+      continue
+    }
+
+    out.push({
+      key: e.key,
+      date: e.date,
+      time: e.time,
+      href: e.href,
+      category: e.category,
+      audience: e.audience || e.detail,
+      names: [name],
+      cancelled: false,
+      partial: false,
+    })
+  }
+
+  for (const item of out) {
+    const count = item.names.filter((n) => n.cancelled).length
+    item.cancelled = count === item.names.length
+    item.partial = count > 0 && !item.cancelled
+    // The audience tag (e.g. "Ages 4–15") only describes Sunday Club, so drop it once merged
+    if (item.names.length > 1) item.audience = undefined
+  }
+
+  return out.slice(0, props.max)
+})
+
+// In a merged segment, names that have their own page get their own link
+const hasNameLinks = (b: BarItem) => b.names.length > 1 && b.names.some((n) => n.href)
+
+// Spoken name for the whole-segment link, e.g. "Sunday Club and YPF, Tomorrow at 9:45am"
+const linkLabel = (b: BarItem) =>
+  `${b.names.map((n) => n.title).join(' and ')}, ${formatDay(b.date, now.value.date)}` +
+  (b.cancelled ? ', cancelled' : ` at ${formatTime(b.time)}`)
 </script>
 
 <template>
-  <section v-if="items.length" class="next-events" aria-label="Coming up at Enon">
+  <section v-if="bar.length" class="next-events" aria-label="Coming up at Enon">
     <div class="next-bar">
       <ul class="next-list">
-        <li v-for="e in items" :key="e.key" :data-category="e.category" :class="{ 'is-cancelled': e.cancelled }">
-          <NuxtLink class="next-item" :to="e.href ?? '/whats-on/'">
+        <li v-for="b in bar" :key="b.key" :data-category="b.category" :class="{ 'is-cancelled': b.cancelled }">
+          <div class="next-item">
+            <!-- Whole-segment link. Names with their own page sit on top of it (see .next-name--link). -->
+            <NuxtLink
+              class="next-stretch"
+              :to="b.href ?? '/whats-on/'"
+              :aria-label="linkLabel(b)"
+              :aria-hidden="hasNameLinks(b) ? 'true' : undefined"
+              :tabindex="hasNameLinks(b) ? -1 : undefined"
+            />
             <span class="next-when">
-              <span v-if="e.cancelled" class="next-cancelled next-cancelled--inline">Cancelled</span>
-              <span class="next-date">{{ formatDay(e.date, now.date) }}<template v-if="!e.cancelled"> · {{ formatTime(e.time) }}</template></span>
+              <span v-if="b.cancelled" class="next-cancelled next-cancelled--inline">Cancelled</span>
+              <span class="next-date">{{ formatDay(b.date, now.date) }}<template v-if="!b.cancelled"> · {{ formatTime(b.time) }}</template></span>
             </span>
-            <span class="next-title">
-              {{ e.title }}
-              <span v-if="(e.audience || e.detail) && !e.cancelled" class="next-audience">{{ e.audience || e.detail }}</span>
+            <span class="next-title" :class="{ 'next-title--multi': b.names.length > 1 }">
+              <span v-for="(n, i) in b.names" :key="i" class="next-row">
+                <NuxtLink
+                  v-if="b.names.length > 1 && n.href"
+                  :to="n.href"
+                  class="next-name next-name--link"
+                  :class="{ 'is-struck': b.partial && n.cancelled }"
+                >{{ n.title }}</NuxtLink>
+                <span v-else class="next-name" :class="{ 'is-struck': b.partial && n.cancelled }">{{ n.title }}</span>
+                <span v-if="b.partial && n.cancelled" class="next-cancelled next-cancelled--tag">Cancelled</span>
+                <span v-if="i < b.names.length - 1" class="next-sep">|</span>
+              </span>
+              <span v-if="b.audience && !b.cancelled" class="next-audience">{{ b.audience }}</span>
             </span>
-            <span v-if="e.cancelled" class="next-cancelled next-cancelled--below">Cancelled</span>
-          </NuxtLink>
+            <span v-if="b.cancelled" class="next-cancelled next-cancelled--below">Cancelled</span>
+          </div>
         </li>
       </ul>
 
@@ -122,7 +220,7 @@ const items = computed(() => {
 }
 
 .is-cancelled .next-item:hover,
-.is-cancelled .next-item:focus-visible {
+.is-cancelled .next-item:focus-within {
   background-color: #fff;
 }
 
@@ -131,6 +229,7 @@ const items = computed(() => {
 }
 
 .next-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -143,8 +242,14 @@ const items = computed(() => {
 }
 
 .next-item:hover,
-.next-item:focus-visible {
+.next-item:focus-within {
   background: rgb(var(--tint) / 0.52);
+}
+
+/* Invisible link covering the whole segment, so the full tile stays clickable */
+.next-stretch {
+  position: absolute;
+  inset: 0;
 }
 
 .next-when,
@@ -208,10 +313,14 @@ const items = computed(() => {
   line-height: 1.3;
 }
 
+/* .next-name and .next-sep are listed too: a strike on .next-title doesn't reach inside inline-block rows */
 .is-cancelled .next-date,
-.is-cancelled .next-title {
+.is-cancelled .next-title,
+.is-cancelled .next-name,
+.is-cancelled .next-sep,
+.next-name.is-struck {
   text-decoration: line-through;
-  text-decoration-thickness: clamp(1px, 0.5cqi, 3px);
+  text-decoration-thickness: 3px;
   text-decoration-color: #111111;
   font-weight: 200;
 }
@@ -223,6 +332,43 @@ const items = computed(() => {
 .is-cancelled .next-title,
 .is-cancelled .next-audience {
   opacity: 0.8;
+}
+
+/*
+  Merged segments (Sunday Club + YPF): names share a line, "Sunday Club | YPF".
+  Each name + its "|" is kept together and the line only breaks between names.
+*/
+.next-title--multi .next-row {
+  display: inline-block;
+  margin-right: 0.3em;
+}
+
+.next-sep {
+  margin-left: 0.3em;
+  opacity: 0.6;
+}
+
+/* A name with its own page: a link that sits above the whole-segment link */
+.next-name--link {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
+.next-list li:not(.is-cancelled) .next-name--link:not(.is-struck):hover,
+.next-name--link:focus-visible {
+  text-decoration: underline;
+}
+
+/* Only one of the merged events is cancelled: strike that name and tag it */
+.next-name.is-struck {
+  opacity: 0.8;
+}
+
+.next-cancelled--tag {
+  margin: 0 0 0 0.35em;
+  vertical-align: middle;
 }
 
 /*
