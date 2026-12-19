@@ -27,16 +27,14 @@ const items = computed(() => {
         <li v-for="e in items" :key="e.key" :data-category="e.category" :class="{ 'is-cancelled': e.cancelled }">
           <NuxtLink class="next-item" :to="e.href ?? '/whats-on/'">
             <span class="next-when">
-              <span v-if="e.cancelled" class="next-cancelled">
-                <span class="next-cancelled__full">Cancelled</span>
-                <span class="next-cancelled__short" aria-hidden="true">✕</span>
-              </span>
+              <span v-if="e.cancelled" class="next-cancelled next-cancelled--inline">Cancelled</span>
               <span class="next-date">{{ formatDay(e.date, now.date) }}<template v-if="!e.cancelled"> · {{ formatTime(e.time) }}</template></span>
             </span>
             <span class="next-title">
               {{ e.title }}
               <span v-if="(e.audience || e.detail) && !e.cancelled" class="next-audience">{{ e.audience || e.detail }}</span>
             </span>
+            <span v-if="e.cancelled" class="next-cancelled next-cancelled--below">Cancelled</span>
           </NuxtLink>
         </li>
       </ul>
@@ -111,13 +109,21 @@ const items = computed(() => {
 .next-list li.is-cancelled { --tint: 150 150 150; --stripe: 0.4; }
 
 .is-cancelled .next-item {
+  /* white card with dark text, so the strike-through shows up clearly */
+  background-color: rgb(255 255 255 / 0.9);
+  color: #222;
   /* faint diagonal hatching so a cancelled segment reads as "off" at a glance */
   background-image: repeating-linear-gradient(
     135deg,
-    rgb(255 255 255 / 0.07) 0 5px,
+    rgb(0 0 0 / 0.04) 0 5px,
     transparent 5px 10px
   );
-  box-shadow: inset 0 -2px 0 rgb(235 100 90 / 0.85);
+  box-shadow: inset 0 -2px 0 rgb(214 69 58 / 0.9);
+}
+
+.is-cancelled .next-item:hover,
+.is-cancelled .next-item:focus-visible {
+  background-color: #fff;
 }
 
 .next-list li + li .next-item {
@@ -193,15 +199,19 @@ const items = computed(() => {
   text-transform: uppercase;
 }
 
-/* Short "✕" version, only shown when the bar is too narrow for the full word */
-.next-cancelled__short {
+/* Second copy of the pill, shown under the title on narrow bars (see @container below) */
+.next-cancelled--below {
   display: none;
+  align-self: flex-start;
+  margin: 0.15rem 0 0;
+  font-size: 0.62rem;
+  line-height: 1.3;
 }
 
 .is-cancelled .next-date,
 .is-cancelled .next-title {
   text-decoration: line-through;
-  text-decoration-thickness: 3px;
+  text-decoration-thickness: clamp(1px, 0.5cqi, 3px);
   text-decoration-color: #111111;
   font-weight: 200;
 }
@@ -217,26 +227,16 @@ const items = computed(() => {
 
 /*
   Narrow bars (roughly under 512px wide, where each segment is under 9rem):
-  "Cancelled" + the day no longer fit on one line, so show a compact ✕ badge
-  instead. The word stays in the page for screen readers.
+  "Cancelled" + the day no longer fit on one line, so the pill moves underneath
+  the title instead. This makes cancelled segments one line taller on mobile.
 */
 @container (max-width: 32rem) {
-  .next-cancelled {
-    padding: 0 0.5em;
-    letter-spacing: 0;
+  .next-cancelled--inline {
+    display: none;
   }
 
-  .next-cancelled__full {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .next-cancelled__short {
-    display: inline;
+  .next-cancelled--below {
+    display: inline-block;
   }
 }
 
