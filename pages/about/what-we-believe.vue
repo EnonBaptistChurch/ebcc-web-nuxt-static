@@ -83,14 +83,6 @@ useHead({
   meta: [
     { name: 'description', content: 'Summary of the essential doctrines which we at Enon Baptist Church believe.' },
     { name: 'keywords', content: 'Bible, Doctrine, Church, Christianity, NKJV' }
-  ],
-  link: [
-    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-    {
-      rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap'
-    }
   ]
 })
 
@@ -146,7 +138,7 @@ onBeforeUnmount(() => observer?.disconnect())
 .page {
   --ink: #1b2733;
   --ink-soft: #4a5866;
-  
+
   --rule: #d5dbe1;
   --accent: var(--nav-bar-bg-color, #1b2733);
   /* Raise this if your site header is sticky, so the contents list sits below it */
@@ -225,7 +217,8 @@ onBeforeUnmount(() => observer?.disconnect())
   max-width: 68rem;
   margin: 0 auto;
   padding: 0 1.25rem 4rem;
-  font-family: 'Literata', Georgia, 'Times New Roman', serif;
+  /* Uses the site's default font, so nothing extra is loaded */
+  font-family: inherit;
 }
 
 .toc {
