@@ -39,7 +39,7 @@ export const eventCardsData: EventCardItem[] = [
     day: 'Sunday',
     time: '11.15am',
     title: 'Morning Worship',
-    url: '/whats-on/sunday-morning/',
+    url: '/whats-on/sunday-services/#morning',
     // image: '/images/whats-on/morning-worship.jpg'
   },
   {
@@ -56,7 +56,7 @@ export const eventCardsData: EventCardItem[] = [
     day: 'Sunday',
     time: '6.30pm',
     title: 'Evening Worship',
-    url: '/whats-on/sunday-evening/',
+    url: '/whats-on/sunday-services/#evening',
     // image: '/images/whats-on/evening-worship.jpg'
   },
   {
@@ -73,7 +73,7 @@ export const eventCardsData: EventCardItem[] = [
     time: '10.00am & 7.45pm',
     title: 'Monthly Small Groups',
     url: '/whats-on/monthly-small-groups/',
-    image: '/image/resources/StudyGuides/focus-on-faith-320.webp',
+    image: '/images/resources/StudyGuides/focus-on-faith-320.webp',
     note: 'Last Wednesday of Month'
   },
   {

@@ -1,6 +1,6 @@
 <template>
     <div class="sunday-evening">
-      <NuxtLink to="/whats-on/sunday-evening" class="sunday-evening box-title">
+      <NuxtLink to="/whats-on/sunday-services#evening" class="sunday-evening box-title">
         <EventsCalendarEventComponent :event="event" :has-page="true" />
       </NuxtLink>
     </div>
