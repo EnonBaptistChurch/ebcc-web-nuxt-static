@@ -1,3 +1,4 @@
 User-agent: *
-Disallow: /_nuxt/
-Disallow: /nuxt/
+Allow: /
+
+Sitemap: https://enonbaptistchatham.org.uk/sitemap.xml

@@ -9,7 +9,30 @@
 [dev]
   command = "npm run dev"
 publish = "dist"
+
+# Safe, basic security headers. (A full Content-Security-Policy needs careful testing
+# with Zoom, Google Maps and the audio player first, so it is left out for now.)
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = ""
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Files with hashed names never change, so they can be cached for a year
+[[headers]]
+  for = "/_nuxt/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Fonts: rename the file if you ever replace one
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Images keep the same names when edited, so cache for 30 days
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"

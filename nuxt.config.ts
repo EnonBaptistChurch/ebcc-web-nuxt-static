@@ -4,6 +4,17 @@ export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   ssr: true,
   devtools: { enabled: false },
+  modules: ['@nuxtjs/sitemap', 'nuxt-seo-utils'],
+  // Used for the sitemap, canonical links and social share tags
+  site: {
+    url: 'https://enonbaptistchatham.org.uk',
+    name: 'Enon Baptist Church',
+    defaultLocale: 'en'
+  },
+  sitemap: {
+    // The calendar feeds are files, not pages
+    exclude: ['/calendar/**']
+  },
   css: ['~/public/css/site.css'], 
   nitro: {
     prerender: {
@@ -24,6 +35,16 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        // Default share card (WhatsApp, Facebook, X). Pages still set their own title and description.
+        { property: 'og:site_name', content: 'Enon Baptist Church' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:locale', content: 'en_GB' },
+        { property: 'og:image', content: 'https://enonbaptistchatham.org.uk/images/share-1200x630.jpg' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: 'Enon Baptist Church, Skinner Street, Chatham' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:image', content: 'https://enonbaptistchatham.org.uk/images/share-1200x630.jpg' },
       ],
       link: [
         { rel: 'icon',type: 'image/x-icon', href: '/images/new-logo.ico' },  
