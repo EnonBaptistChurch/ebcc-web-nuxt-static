@@ -5,8 +5,7 @@ useSeoMeta({
     'How the Enon Baptist Church website uses cookies and similar technologies. We set no non-essential cookies unless you choose to load an optional feature.',
 })
 
-// TODO: update this whenever the page is reviewed
-const reviewed = '28 November 2026'
+const reviewed = '21 December 2026'
 </script>
 
 <!--
