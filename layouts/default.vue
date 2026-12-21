@@ -2,9 +2,9 @@
   <div>
     
        <Nav />
-       <ClientOnly v-if="notices.length > 0">
+    <ClientOnly v-if="notices.length > 0">
       <ScrollingBanner :notices="notices" :speed="70" />
-    </ClientOnly>
+    </ClientOnly>   
       <main>
         <div class="content">
         <slot />
@@ -20,6 +20,8 @@ import { getRunningbannerNotices } from '../data/BannerNotices.ts'
 import ScrollingBanner from '../components/ScrollingBanner.vue'
 import Footer from '../components/nav/Footer.vue';
 
+import { ref } from 'vue'
+const snow = ref(true)
 const notices = getRunningbannerNotices()
 </script>
 

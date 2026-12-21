@@ -70,6 +70,7 @@
 
       <div class="footer-bottom">
         <p>© 2025-{{ currentYear }} Enon Baptist Church, Chatham. All rights reserved.</p>
+        <LastUpdated />
       </div>
     </div>
   </footer>
@@ -79,6 +80,7 @@
 import { computed } from 'vue';
 import FooterColumn from './FooterColumn.vue';
 import { aboutSection, whatsonSection, whatsaChristianSection, sermonSection, findUsSection, contactSection }  from '../../data/NavigationLinks'
+import LastUpdated from './lastUpdated.vue'
 // import DirectionsComponent from '../DirectionsComponent.vue';
 
 const currentYear = computed(() => new Date().getFullYear());

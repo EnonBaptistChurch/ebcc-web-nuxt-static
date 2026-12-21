@@ -83,7 +83,6 @@ import navItems from '../../../data/NavigationLinks'
 .navbar {
   color: var(--nav-bar-text-color); 
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  font-family: 'Inter';
 }
 
 .navbar-container {

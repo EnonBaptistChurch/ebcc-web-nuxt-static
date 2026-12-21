@@ -1,6 +1,6 @@
 <template>
     <div class="sunday-morn">
-        <NuxtLink to="/whats-on/sunday-morning" class="sunday-morn">
+        <NuxtLink to="/whats-on/sunday-services#morning" class="sunday-morn">
     <div class="event-box">
     <h3 class="event-title">{{ event.summary }}</h3>
     <div class="event-time-display">
