@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// level 1 on the stand-alone /whats-on/sunday-morning page, 2 when used inside /whats-on/sunday-services
 withDefaults(defineProps<{ level?: 1 | 2 }>(), { level: 1 });
 </script>
 
