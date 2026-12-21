@@ -82,7 +82,7 @@ export const eventCardsData: EventCardItem[] = [
     time: '9.00am',
     title: 'First Steps – Toddler Group',
     url: '/whats-on/first-steps/',
-    image: '\\images\\whats-on\\first-steps\\landscape-1920.webp',
+    image: '/images/whats-on/first-steps/landscape-1920.webp',
     note: 'term-time',
     // description: 'For parents, carers, and pre-school children. Parents/Carers need to stay with their children.'
   },
@@ -92,7 +92,7 @@ export const eventCardsData: EventCardItem[] = [
     time: '1.45pm',
     title: 'Ladies Meeting',
     url: '/whats-on/ladies-meetings/',
-    image: '\\images\\whats-on\\ladies-meeting\\hero.jpeg',
+    image: '/images/whats-on/ladies-meeting/hero.jpeg',
     note: '1st and 3rd Thursday each month'
   },
   {
@@ -111,7 +111,7 @@ export const eventCardsData: EventCardItem[] = [
     time: '7.30pm',
     title: 'Discoverers',
     url: '/whats-on/youth/',
-    image: '\\images\\whats-on\\discoverers\\hero.jpeg',
+    image: '/images/whats-on/discoverers/hero.jpeg',
     note: 'term-time - fortnightly',
     description: 'Youth meeting for 11-16 year olds',
     additionalLinks: [{ text: 'Contact us for details', url: '/contact-us/' }]
