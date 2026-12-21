@@ -23,7 +23,7 @@
           </div>
         </dl>
 
-        <NuxtLink to="/whats-on" class="services__link">
+        <NuxtLink to="/whats-on/" class="services__link">
           <span>See what’s on</span>
           <span class="services__arrow" aria-hidden="true">&rarr;</span>
         </NuxtLink>

@@ -106,7 +106,6 @@ export function splitMessage(message: string, linkText?: string): MessageSegment
   return segments
 }
 
-/** Ignores trailing slashes and letter case, so "/Whats-On/" matches "/whats-on". */
 function normalisePath(path: string): string {
   const trimmed = path.replace(/\/+$/, '')
   return (trimmed || '/').toLowerCase()
@@ -161,22 +160,26 @@ export const bannerNotices: BannerNotice[] = [
     linkText: 'Christmas Services', 
   },
   {
-    message: 'No Bible Study and Prayer Meeting at Enon this week (18/11/26), due to Joint midweek meeting at Wigmore Evangelical Free Church (17/11/26 - 19:45)',
-    startDate: '2026-11-14',
-    endDate: '2026-11-18',
-    endTime: '20:30', 
-    showLink: false,
+    message: 'No Sunday Club on 20th December. ',
+    startDate: '2026-12-14',
+    endDate: '2026-12-20',
+    endTime: '10:30',     
+    showLink: false
   },
-  //   {
-  //     message: 'Carol service tickets now available',
-  //     startDate: '2026-11-15',
-  //     startTime: '09:00', // optional: appears from 9am
-  //     endDate: '2026-12-20',
-  //     link: '/events/carols',
-  //   },
-  //   {
-  //     message: 'Please note the church office is closed today',
-  //     startDate: '2026-10-27',
-  //     endDate: '2026-10-27',
-  //   },
+  {
+    message: 'Christmas Day Service: 10:00am, see our Christmas Services.',
+    startDate: '2026-12-01',
+    endDate: '2026-12-25',
+    endTime: '10:30', 
+    link: '/seasonal/christmas-services/',
+    showLink: true,
+    linkText: 'Christmas Services', 
+  },
+  {
+    message: 'No Sunday Club on 27th December.',
+    startDate: '2026-12-21',
+    endDate: '2026-12-27',
+    endTime: '10:30',     
+    showLink: false
+  }
 ]

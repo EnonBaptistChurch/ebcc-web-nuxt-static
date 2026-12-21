@@ -72,8 +72,8 @@ export const eventCardsData: EventCardItem[] = [
     day: 'Wednesday',
     time: '10.00am & 7.45pm',
     title: 'Monthly Small Groups',
-    url: '/whats-on/monthly-small-groups',
-    image: '\\images\\resources\\StudyGuides\\focus-on-faith-320.webp',
+    url: '/whats-on/monthly-small-groups/',
+    image: '/image/resources/StudyGuides/focus-on-faith-320.webp',
     note: 'Last Wednesday of Month'
   },
   {
@@ -103,8 +103,8 @@ export const eventCardsData: EventCardItem[] = [
     note: 'every fortnight',
     url: '/whats-on/coffee-morning/',
     // image: '/images/whats-on/coffee-morning.jpg',
-    additionalLinks: [{ text: 'Contact us for details', url: '/contact-us' }]
-  },
+    additionalLinks: [{ text: 'Contact us for details', url: '/contact-us/' }]
+ },
   {
     id: 'discoverers',
     day: 'Friday',
@@ -114,6 +114,6 @@ export const eventCardsData: EventCardItem[] = [
     image: '\\images\\whats-on\\discoverers\\hero.jpeg',
     note: 'term-time - fortnightly',
     description: 'Youth meeting for 11-16 year olds',
-    additionalLinks: [{ text: 'Contact us for details', url: '/contact-us' }]
+    additionalLinks: [{ text: 'Contact us for details', url: '/contact-us/' }]
   }
 ];

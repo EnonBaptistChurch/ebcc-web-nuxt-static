@@ -68,6 +68,6 @@ export const Elders: Elder[] = [
         text: "He has written books on the Psalms and \"Angels: A Study of God's Special Agents\" "
       }
     ],
-    testimonyLink: "/testimonies/graham-trice"
+    testimonyLink: "/testimonies/graham-trice/"
   }
 ]

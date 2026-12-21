@@ -26,7 +26,7 @@ export const cards = [
     image:'/images/christmas-pic-640.webp',
     title: 'Christmas Services',
     description: `Join us this Christmas as we celebrate the birth of Jesus Christ.`,
-    link: 'seasonal/christmas-services',
+    link: 'seasonal/christmas-services/',
     ariaLabel: 'Christmas Services Image',
     buttonText: 'Find Out More',
     show: showChristmasCard()
@@ -35,7 +35,7 @@ export const cards = [
     image:'/images/Easter-640.webp',
     title: 'Easter Services',
     description: `Join us for Easter as we celebrate the resurrection of Jesus Christ.`,
-    link: '/seasonal/easter',
+    link: '/seasonal/easter/',
     ariaLabel: 'Easter Services Image',
     buttonText: 'Find Out More',
     show: false
@@ -71,7 +71,7 @@ export const cards = [
     image: '/images/events/SCP-2026-07-12/4-640.webp',
     title: 'What\'s On',
     description: 'Find out about our regular meetings and what we do.',
-    link: '/whats-on',
+    link: '/whats-on/',
     ariaLabel: 'What\'s On',
     buttonText: 'See What\'s On',
     show: true
@@ -80,7 +80,7 @@ export const cards = [
     image: '/images/people/testimonyCard-640.webp',
     title: 'Testimonies',
     description: 'See the stories of how God has worked in the lives of our members',
-    link: '/testimonies',
+    link: '/testimonies/',
     ariaLabel: 'Testimonies',
     buttonText: 'See More',
     show: true
