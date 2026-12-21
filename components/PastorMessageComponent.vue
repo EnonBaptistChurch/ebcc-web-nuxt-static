@@ -147,7 +147,7 @@
 
 .pastor-message__quote p {
   margin: 0 0 0.75rem;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: inherit, Georgia, 'Times New Roman', serif;
   font-size: clamp(0.85rem, 2.6vw, 1.25rem);
   font-style: italic;
   line-height: 1.5;

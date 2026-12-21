@@ -290,7 +290,7 @@ function onSeek(e: Event) {
 }
 
 .recent-sermons__passage {
-  font-family: Georgia, 'Times New Roman', serif;
+  
   font-style: italic;
   font-size: 0.95rem;
   color: var(--muted);

@@ -100,7 +100,6 @@ const sections = [
 .directions-page {
   margin: 3rem auto;
   padding: 0 1rem;
-  font-family: Arial, sans-serif;
 }
 
 .directions-page h2 {

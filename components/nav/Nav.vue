@@ -63,14 +63,14 @@ nav {
   --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-@font-face {
+/* @font-face {
   font-family: 'Inter';
   src: url('/fonts/Inter_Tight/static/InterTight-Regular.ttf') format('truetype'),
        url('/fonts/Inter_Tight/static/InterTight-Black.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
-}
+} */
 
 .navbar {
   background-color: var(--nav-bar-bg-color);

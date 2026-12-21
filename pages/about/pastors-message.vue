@@ -170,7 +170,7 @@ useHead({
 /* Body */
 .post-body p {
   margin: 0 0 1.5rem;
-  font-family: Georgia, 'Times New Roman', serif;
+  
   font-size: 1.15rem;
   line-height: 1.85;
   color: var(--ink);
