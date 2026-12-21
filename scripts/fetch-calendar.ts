@@ -26,6 +26,14 @@ const OUT_FILE = resolve(process.cwd(), 'data/calendar-events.json');
 const ICS_DIR = resolve(process.cwd(), 'public/calendar');
 const ICS_FILE = resolve(ICS_DIR, 'calendar.ics');
 const DAYS_AHEAD = 400;
+// Netlify sets CONTEXT to 'production' on live builds (and 'deploy-preview' etc. otherwise)
+const IS_PRODUCTION = process.env.CONTEXT === 'production';
+
+// A live build with no calendar address would publish a site with no events, so stop it
+if (!CALENDAR_URL && !process.env.CALENDAR_ICS_FILE && IS_PRODUCTION) {
+  console.error('[calendar] CALENDAR_ICS_URL is missing: stopping the production build');
+  process.exit(1);
+}
 
 const CALENDAR_FEEDS: Record<string, string> = {
   'first-steps': 'First Steps',
@@ -152,6 +160,10 @@ const main = async () => {
     if (existsSync(OUT_FILE)) {
       console.warn('[calendar] Keeping the previously saved data/calendar-events.json.');
     } else {
+      if (IS_PRODUCTION) {
+        console.error('[calendar] No events and no earlier file: stopping the production build');
+        process.exit(1);
+      }
       await mkdir(dirname(OUT_FILE), { recursive: true });
       await writeFile(OUT_FILE, JSON.stringify({ generatedAt: null, events: [] }, null, 2) + '\n');
       console.warn('[calendar] No earlier file found, wrote an empty one.');

@@ -7,6 +7,14 @@ import 'dotenv/config'
 
 const FEED_URL = process.env.SERMON_RSS_FEED_URL
 const OUT_FILE = path.resolve("data/sermons.json")
+// Netlify sets CONTEXT to "production" on live builds (and "deploy-preview" etc. otherwise)
+const IS_PRODUCTION = process.env.CONTEXT === "production"
+
+// A live build with no feed address would publish a site with no sermons, so stop it
+if (!FEED_URL && IS_PRODUCTION) {
+  console.error("SERMON_RSS_FEED_URL is missing: stopping the production build")
+  process.exit(1)
+}
 
 async function main() {
   if (!FEED_URL) throw new Error("SERMON_RSS_FEED_URL is not set")
@@ -46,6 +54,10 @@ main().catch(async err => {
     await readFile(OUT_FILE)
     console.warn("Using existing data/sermons.json")
   } catch {
+    if (IS_PRODUCTION) {
+      console.error("No sermons and no earlier file: stopping the production build")
+      process.exit(1)
+    }
     await mkdir(path.dirname(OUT_FILE), { recursive: true })
     await writeFile(OUT_FILE, JSON.stringify({ items: [] }))
     console.warn("No previous file, wrote an empty list")
