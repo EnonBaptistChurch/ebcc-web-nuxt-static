@@ -105,7 +105,7 @@ useHead({
   margin: 0 auto;
   padding: 3rem 1.5rem 4rem;
   background: var(--cream);
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family:  inherit, system-ui, -apple-system, sans-serif;
   color: var(--ink);
 }
 
@@ -119,7 +119,7 @@ useHead({
 
 .eyebrow {
   display: inline-block;
-  font-family: 'Source Serif 4', serif;
+  font-family: inherit, 'Source Serif 4', serif;
   font-size: 0.75rem;
   font-weight: 300;
   letter-spacing: 0.2em;
@@ -129,7 +129,7 @@ useHead({
 }
 
 .section-intro h2 {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: inherit, 'Playfair Display', Georgia, serif;
   font-size: clamp(1.8rem, 4vw, 2.6rem);
   font-weight: 700;
   color: var(--navy);
@@ -264,7 +264,7 @@ useHead({
 /* ── Card typography ────────────────────────────────── */
 .card-name {
   margin: 0.75rem 0;
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: inherit, serif;
   font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.3;
@@ -306,7 +306,7 @@ useHead({
 }
 
 .meta-label {
-  font-family: 'Source Serif 4', serif;
+  font-family: inherit, serif;
   font-weight: 400;
   font-style: normal;
   letter-spacing: 0.05em;

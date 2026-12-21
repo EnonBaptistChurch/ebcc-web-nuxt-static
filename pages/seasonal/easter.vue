@@ -68,8 +68,6 @@ const upcomingServices = computed(() => {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500&display=swap');
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -77,6 +75,9 @@ const upcomingServices = computed(() => {
 }
 
 .page {
+  /* Fonts already on the visitor's device, so nothing is loaded from Google */
+  --serif: Georgia, 'Times New Roman', serif;
+
   min-height: 100vh;
   background-color: #fdf6ec;
   display: flex;
@@ -120,7 +121,7 @@ const upcomingServices = computed(() => {
 }
 
 .eyebrow {
-  font-family: 'Cinzel', serif;
+  font-family: var(--serif);
   font-size: 0.7rem;
   font-weight: 400;
   letter-spacing: 0.35em;
@@ -131,9 +132,9 @@ const upcomingServices = computed(() => {
 }
 
 h1 {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   font-size: clamp(4rem, 12vw, 5.5rem);
-  font-weight: 300;
+  font-weight: 400;
   font-style: italic;
   color: #2c1e0f;
   line-height: 1;
@@ -221,8 +222,8 @@ h1 {
 }
 
 .service-label {
-  font-family: 'Cinzel', serif;
-  font-size: 0.6rem;
+  font-family: var(--serif);
+  font-size: 0.65rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: #b8922a;
@@ -230,8 +231,8 @@ h1 {
 }
 
 .service-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 1.6rem;
+  font-family: var(--serif);
+  font-size: 1.5rem;
   font-weight: 400;
   color: #2c1e0f;
   line-height: 1.2;
@@ -243,7 +244,7 @@ h1 {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   font-size: 1rem;
   font-style: italic;
   color: #7a5c30;
@@ -251,7 +252,7 @@ h1 {
 
 .service-extra-detail {
   margin-top: 0.75rem;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   font-size: 0.95rem;
   color: #7a5c30;
   line-height: 1.4;
@@ -268,7 +269,7 @@ h1 {
 }
 
 .no-services-text {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   font-size: 1.1rem;
   font-style: italic;
   color: #7a5c30;
@@ -280,7 +281,7 @@ h1 {
 
 /* Footer */
 .footer-text {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   text-align: center;
   font-size: 0.9rem;
   font-style: italic;
