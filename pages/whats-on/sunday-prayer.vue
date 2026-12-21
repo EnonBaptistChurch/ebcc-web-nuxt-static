@@ -18,7 +18,7 @@ useHead({
     <SundayPrayer />
     <p>
       This takes place before the
-      <NuxtLink to="/whats-on/sunday-services#evening">Sunday Evening Service</NuxtLink> at 6:30pm.
+      <NuxtLink to="/whats-on/sunday-services/#evening">Sunday Evening Service</NuxtLink> at 6:30pm.
     </p>
   </div>
 </template>
