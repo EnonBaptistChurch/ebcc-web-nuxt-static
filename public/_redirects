@@ -17,3 +17,5 @@
 /events/morning-worship/       /whats-on/sunday-morning 301
 /welcome/       /about 301
 /sample-page/         / 301
+/whats-on/womens-meetings/    /whats-on/ladies-meetings/ 301
+/whats-on/womens-meetings    /whats-on/ladies-meetings/ 301
