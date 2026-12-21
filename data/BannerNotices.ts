@@ -137,7 +137,7 @@ export const bannerNotices: BannerNotice[] = [
     startDate: '2026-11-27',
     endDate: '2026-12-13',
     endTime: '17:00',
-    link: '/seasonal/christmas-services',
+    link: '/seasonal/christmas-services/',
     showLink: true,
     linkText: 'View Christmas Carol Service details',
   },
@@ -146,25 +146,9 @@ export const bannerNotices: BannerNotice[] = [
     startDate: '2026-12-13',
     endDate: '2026-12-20',
     endTime: '12:00',
-    link: '/seasonal/christmas-services',
+    link: '/seasonal/christmas-services/',
     showLink: true,
     linkText: '',
-  },
-  {
-    message: 'Christmas Day Service: 10:00am, see our Christmas Services.',
-    startDate: '2026-12-01',
-    endDate: '2026-12-25',
-    endTime: '10:30', 
-    link: '/seasonal/christmas-services',
-    showLink: true,
-    linkText: 'Christmas Services', 
-  },
-  {
-    message: 'No Sunday Club on 20th December. ',
-    startDate: '2026-12-14',
-    endDate: '2026-12-20',
-    endTime: '10:30',     
-    showLink: false
   },
   {
     message: 'Christmas Day Service: 10:00am, see our Christmas Services.',
@@ -174,6 +158,13 @@ export const bannerNotices: BannerNotice[] = [
     link: '/seasonal/christmas-services/',
     showLink: true,
     linkText: 'Christmas Services', 
+  },
+  {
+    message: 'No Sunday Club on 20th December. ',
+    startDate: '2026-12-14',
+    endDate: '2026-12-20',
+    endTime: '10:30',     
+    showLink: false
   },
   {
     message: 'No Sunday Club on 27th December.',
