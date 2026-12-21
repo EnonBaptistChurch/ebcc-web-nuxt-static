@@ -66,7 +66,7 @@ useHead({
   max-width: 720px;
   margin: 0 auto;
   padding: 1.5rem 1rem;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: inherit, system-ui, -apple-system, sans-serif;
   color: #222;
   line-height: 1.6;
 }
