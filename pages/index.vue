@@ -86,7 +86,7 @@ const notices = getRunningbannerNotices()
 
 const services = [
   { name: 'Sunday Morning Worship', time: '11:15 am' },
-  { name: 'Sunday Evening Service', time: '6:30 pm' },
+  { name: 'Sunday Evening Worship', time: '6:30 pm' },
 ]
 
 // Structured JSON-LD data
