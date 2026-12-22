@@ -52,18 +52,6 @@ import { computed } from 'vue'
 import { useHead } from 'nuxt/app'
 import services from '../../data/ChristmasServices'
 
-useHead({
-  title: 'Christmas Services - Enon Baptist Church',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'Christmas services at Enon Baptist Church, Chatham. Everyone is welcome to join us this Christmas as we celebrate the birth of Jesus Christ.'
-    },
-    { name: 'robots', content: () => (upcomingServices.value.length ? 'index, follow' : 'noindex, follow') }
-  ]
-})
-
 function parseServiceDateTime(dateStr: string, timeStr: string): Date {
   const [year, month, day] = dateStr.split('-')
   const [hours, minutes] = timeStr.split(':')
@@ -85,6 +73,18 @@ const upcomingServices = computed(() => {
     const serviceDateTime = parseServiceDateTime(service.date, service.time)
     return serviceDateTime > twoHoursAfterServiceStart
   })
+})
+
+useHead({
+  title: 'Christmas Services - Enon Baptist Church',
+  meta: [
+    {
+      name: 'description',
+      content:
+        'Christmas services at Enon Baptist Church, Chatham. Everyone is welcome to join us this Christmas as we celebrate the birth of Jesus Christ.'
+    },
+    { name: 'robots', content: () => (upcomingServices.value.length ? 'index, follow' : 'noindex, follow') }
+  ]
 })
 </script>
 
