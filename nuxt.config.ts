@@ -67,7 +67,7 @@ export default defineNuxtConfig({
         { name: 'twitter:image', content: 'https://enonbaptistchatham.org.uk/images/share-1200x630.jpg' },
       ],
       link: [
-        { rel: 'icon',type: 'image/x-icon', href: '/images/logo.jpeg' },  
+        { rel: 'icon',type: 'image/x-icon', href: '/images/new-logo.ico' },  
       ],
       htmlAttrs: {
         lang: 'en'

@@ -96,7 +96,7 @@ const churchSchema = {
   'name': 'Enon Baptist Church',
   'description': 'A group of people who meet together to worship God, study the Bible, and share a personal belief in Jesus Christ.',
   'url': 'https://www.enonbaptistchatham.org.uk',
-  'logo': 'https://www.enonbaptistchatham.org.uk/images/logo.jpeg',
+  'logo': 'https://www.enonbaptistchatham.org.uk/images/new-logo.ico',
   'address': {
     '@type': 'PostalAddress',
     'streetAddress': 'Skinner Street',
