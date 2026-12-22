@@ -37,7 +37,7 @@ useHead({
 <template>
   <section class="testimonies-section">
     <p class="eyebrow">From the congregation</p>
-    <h2 class="section-title">Testimonies</h2>
+    <h1 class="section-title">Testimonies</h1>
     <div class="section-rule">
       <span class="rule-cross" aria-hidden="true">✛</span>
     </div>

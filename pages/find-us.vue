@@ -2,7 +2,7 @@
     <div>
       <div class="maps-widget2">
         <div class="text-content">
-          <h2>Find Us</h2>
+          <h1>Find Us</h1>
           <p class="address-details">We are located at:</p>
           <p class="address-details">Enon Baptist Church, Skinner Street, Chatham, ME4 5RF, UK</p>
         </div>

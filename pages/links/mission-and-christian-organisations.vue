@@ -3,7 +3,7 @@
         <!-- Missionaries -->
         <header class="section-intro">
         
-        <h2 class="title">Missionary and Christian Organisation Links</h2>
+        <h1 class="title">Missionary and Christian Organisation Links</h1>
         <!-- <p class="subtitle">
             We have links with missionaries and mission organisations serving across the world, taking the gospel to the nations.
         </p> -->
