@@ -1,4 +1,24 @@
 import { defineNuxtConfig } from 'nuxt/config';
+import christmasServices from './data/ChristmasServices';
+import easterServices from './data/EasterServices';
+
+// A seasonal page only goes in the sitemap while it still has an upcoming service.
+// Same rule as the pages themselves: a service counts until 2 hours before it starts.
+// The site rebuilds every other day, so this updates itself.
+const hasUpcoming = (list: { date: string; time: string }[]) => {
+  const cutoff = new Date();
+  cutoff.setHours(cutoff.getHours() + 2);
+  return list.some(({ date, time }) => {
+    const [y, m, d] = date.split('-');
+    const [hh, mm] = time.split(':');
+    return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm)) > cutoff;
+  });
+};
+
+const hiddenSeasonalPages = [
+  ...(hasUpcoming(christmasServices) ? [] : ['/seasonal/christmas-services', '/seasonal/christmas-services/']),
+  ...(hasUpcoming(easterServices) ? [] : ['/seasonal/easter', '/seasonal/easter/']),
+];
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
@@ -13,7 +33,7 @@ export default defineNuxtConfig({
   },
   sitemap: {
     // The calendar feeds are files, not pages
-    exclude: ['/calendar/**']
+    exclude: ['/calendar/**', ...hiddenSeasonalPages]
   },
   css: ['~/public/css/site.css'], 
   nitro: {

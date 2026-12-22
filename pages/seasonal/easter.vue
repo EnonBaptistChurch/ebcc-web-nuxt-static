@@ -50,6 +50,18 @@
 <script setup>
 import { computed } from 'vue'
 import services from '../../data/EasterServices'
+import { useHead } from 'nuxt/app'
+
+useHead({
+  title: 'Easter Services - Enon Baptist Church',
+  meta: [
+    {
+      name: 'description',
+      content:
+        'Easter services at Enon Baptist Church, Chatham. Everyone is welcome to join us this Easter.'
+    }
+  ]
+})
 
 
 const upcomingServices = computed(() => {

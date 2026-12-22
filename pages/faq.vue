@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useHead } from 'nuxt/app'
 import Fuse from 'fuse.js'
 import { faqs, type FAQ } from '../data/faqs'
 
@@ -37,6 +38,17 @@ function reset() {
   query.value = ''
   selected.value = ALL
 }
+
+useHead({
+  title: 'Church FAQs - Enon Baptist Church',
+  meta: [
+    {
+      name: 'description',
+      content:
+        'Answers to common questions about visiting Enon Baptist Church, Chatham: what to expect, our services, children and youth, and more.'
+    }
+  ]
+})
 </script>
 
 <template>

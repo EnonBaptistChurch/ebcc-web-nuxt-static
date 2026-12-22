@@ -49,7 +49,19 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useHead } from 'nuxt/app'
 import services from '../../data/ChristmasServices'
+
+useHead({
+  title: 'Christmas Services - Enon Baptist Church',
+  meta: [
+    {
+      name: 'description',
+      content:
+        'Christmas services at Enon Baptist Church, Chatham. Everyone is welcome to join us this Christmas as we celebrate the birth of Jesus Christ.'
+    }
+  ]
+})
 
 function parseServiceDateTime(dateStr: string, timeStr: string): Date {
   const [year, month, day] = dateStr.split('-')

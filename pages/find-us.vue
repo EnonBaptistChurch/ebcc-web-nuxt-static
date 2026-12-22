@@ -11,7 +11,7 @@
       </div>
       </div>
     <div class="directions-page">
-    <h3>Getting to Enon</h3>
+    <h2>Getting to Enon</h2>
     <CollapsibleSection
       v-for="(section, i) in sections"
       :key="i"
