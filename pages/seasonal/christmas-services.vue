@@ -59,7 +59,8 @@ useHead({
       name: 'description',
       content:
         'Christmas services at Enon Baptist Church, Chatham. Everyone is welcome to join us this Christmas as we celebrate the birth of Jesus Christ.'
-    }
+    },
+    { name: 'robots', content: () => (upcomingServices.value.length ? 'index, follow' : 'noindex, follow') }
   ]
 })
 

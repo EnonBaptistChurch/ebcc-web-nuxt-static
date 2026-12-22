@@ -59,7 +59,8 @@ useHead({
       name: 'description',
       content:
         'Easter services at Enon Baptist Church, Chatham. Everyone is welcome to join us this Easter.'
-    }
+    },
+    { name: 'robots', content: () => (upcomingServices.value.length ? 'index, follow' : 'noindex, follow') }
   ]
 })
 
