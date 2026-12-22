@@ -83,7 +83,7 @@ function getPossessiveFirstName(person: Elder): string {
 
 <template>
   <section class="leaders-section">
-    <p class="eyebrow">Church leadership</p>
+    <h1 class="eyebrow">Church leadership</h1>
     <h2 class="section-title">Elders</h2>
 
     <div class="section-rule">
