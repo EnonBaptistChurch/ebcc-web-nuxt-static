@@ -2,7 +2,8 @@
   <div class="audio-player" id="audio-player">
     <p class="now-playing">Now playing</p>
 
-    <h2 class="title">{{ src.parsedSnippet?.title }}</h2>
+    <h2 class="title">{{ src.parsedSnippet?.condensedTitle }}</h2>
+    <h3 class="passage">{{ src.parsedSnippet?.passage }}</h3>
 
     <p v-if="src.parsedSnippet?.speaker?.name" class="speaker">
       {{ src.parsedSnippet.speaker.name }}
@@ -178,6 +179,14 @@ const changeVolume = (e: Event) => {
   font-weight: 700;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+.passage {
+  margin: 0.25rem 0 0;
+  font-size: clamp(0.85rem, 1vw + 0.5rem, 1rem);
+  font-weight: 500;
+  color: #555;
+  text-align: center;
 }
 
 .speaker {
