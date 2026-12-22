@@ -265,7 +265,6 @@ function onSeek(e: Event) {
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--muted);
-  max-width: 18ch;
   overflow-wrap: anywhere;
 }
 
