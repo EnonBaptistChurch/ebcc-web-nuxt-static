@@ -16,7 +16,7 @@ export function useAudioPlayer() {
     initialStart.value = autoplay;
   };
 
-  // create audio ONCE, in the browser only
+  
   const ensureAudio = () => {
     // `Audio` doesn't exist during SSR / prerender
     if (!import.meta.client) return;
