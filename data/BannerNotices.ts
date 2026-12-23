@@ -134,7 +134,7 @@ export function getRunningbannerNotices(): BannerNotice[] {
 export const bannerNotices: BannerNotice[] = [
   {
     message: 'No Sunday Club on 27th December.',
-    startDate: '2026-12-21',
+    startDate: '2026-12-25',
     endDate: '2026-12-27',
     endTime: '10:30',     
     showLink: false
