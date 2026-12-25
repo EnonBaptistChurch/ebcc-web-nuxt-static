@@ -20,7 +20,7 @@
       fetchpriority="high"
     />
     <div class="church-hero__shade" aria-hidden="true" />
-    <SnowEffect
+    <SnowEffect v-if="snow" class="church-hero__snow"
       contained
       :enabled="snow"
       :count="snowAmount"
