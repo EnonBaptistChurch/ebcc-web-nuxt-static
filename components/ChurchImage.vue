@@ -1,5 +1,5 @@
 <template>
-  <section class="church-hero">
+  <section ref="heroRef" class="church-hero">
     <img
       src="/images/building/enonOutside-1920.webp"
       srcset="
@@ -20,19 +20,66 @@
       fetchpriority="high"
     />
     <div class="church-hero__shade" aria-hidden="true" />
-    <SnowEffect contained :enabled="snow" :count="snowAmount" :limit="3.5" />
+    <SnowEffect
+      contained
+      :enabled="snow"
+      :count="snowAmount"
+      :limit="3"
+      :speed-scale="snowSpeedScale"
+    />
     <div v-if="$slots.default" class="church-hero__content">
       <slot />
     </div>
   </section>
 </template>
+
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import SnowEffect from '../components/misc/snoweffect.vue'
+
+const heroRef = ref(null)
+const snowAmount = ref(600)    // small start; recalculated once the hero is measured
+const snowSpeedScale = ref(5)
 
 const now = new Date()
 const snow = computed(() => now.getMonth() === 11 && now.getDate() === 25)
-const snowAmount = ref(600)
-import SnowEffect from '../components/misc/snoweffect.vue'
+
+let observer
+let debounceTimer
+
+function updateSnowMetrics(width, height) {
+  const area = width * height
+  const density = 1400 // square pixels per flake
+  const minFlakes = 600
+  const maxFlakes = 1200
+  snowAmount.value = Math.min(maxFlakes, Math.max(minFlakes, Math.round(area / density)))
+
+  // Match fall duration across 300px mobile vs 595px desktop
+  const baselineHeight = 595
+  snowSpeedScale.value = Math.min(2.25, Math.max(1.45, height / baselineHeight))
+}
+
+onMounted(() => {
+  if (!heroRef.value || typeof ResizeObserver === 'undefined') return
+
+  observer = new ResizeObserver((entries) => {
+    const entry = entries[0]
+    if (!entry) return
+
+    const { width, height } = entry.contentRect
+    clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+      updateSnowMetrics(width, height)
+    }, 150)
+  })
+
+  observer.observe(heroRef.value)
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(debounceTimer)
+  observer?.disconnect()
+})
 </script>
 
 <style scoped>
@@ -71,7 +118,7 @@ import SnowEffect from '../components/misc/snoweffect.vue'
 
 .church-hero__content {
   position: absolute;
-  inset: auto  auto 0   0  ;
+  inset: auto auto 0 0;
   box-sizing: border-box;
   padding: clamp(1rem, 3vw, 1.5rem) 1rem;
   display: flex;
