@@ -21,7 +21,7 @@ import { cards } from '../../data/PromoCards'
 const shownCards = cards.filter(c => c.show)
 const total = shownCards.length
 
-// For each column count, work out how many cards fit in complete rows
+
 const limitFor = (cols) => {
   const complete = Math.floor(total / cols) * cols
   return complete > 0 ? complete : total
