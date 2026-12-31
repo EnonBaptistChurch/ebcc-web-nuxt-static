@@ -1,5 +1,4 @@
 export interface BannerNotice {
-  /** Optional stable identifier. Falls back to message + dates. */
   id?: string
   message: string
   /** "YYYY-MM-DD". Omit for "no start". */
@@ -107,7 +106,6 @@ export function splitMessage(message: string, linkText?: string): MessageSegment
   return segments
 }
 
-/** Ignores trailing slashes and letter case, so "/Whats-On/" matches "/whats-on". */
 function normalisePath(path: string): string {
   const trimmed = path.replace(/\/+$/, '')
   return (trimmed || '/').toLowerCase()
@@ -127,27 +125,52 @@ export function linksToCurrentPage(link: string, currentPath: string, origin: st
   }
 }
 
+export function getRunningbannerNotices(): BannerNotice[] {
+  const now = Date.now()
+  return bannerNotices.filter((notice) => isNoticeActive(notice, now))
+}
+
 /** Your notices. Edit this list; the banner shows whichever are currently in range. */
 export const bannerNotices: BannerNotice[] = [
   {
-    message: 'No First Steps this week (29/10/26)',
-    startDate: '2026-10-27',
-    endDate: '2026-10-29',
-    endTime: '11:30', // optional: stops showing at midday on the 29th
-    link: '/whats-on/first-steps',
+    message: 'Carol Service: Sunday, 13 December: 5pm (please note: there is no 6:30 PM service that evening).',
+    startDate: '2026-11-27',
+    endDate: '2026-12-13',
+    endTime: '17:00',
+    link: '/seasonal/christmas-services/',
     showLink: true,
-    linkText: 'First Steps', // optional: only these words become the link
+    linkText: 'View Christmas Carol Service details',
   },
-  //   {
-  //     message: 'Carol service tickets now available',
-  //     startDate: '2026-11-15',
-  //     startTime: '09:00', // optional: appears from 9am
-  //     endDate: '2026-12-20',
-  //     link: '/events/carols',
-  //   },
-  //   {
-  //     message: 'Please note the church office is closed today',
-  //     startDate: '2026-10-27',
-  //     endDate: '2026-10-27',
-  //   },
+  {
+    message: 'Christmas Family Service: Sunday, 20 December: 11:15am.',
+    startDate: '2026-12-13',
+    endDate: '2026-12-20',
+    endTime: '12:00',
+    link: '/seasonal/christmas-services/',
+    showLink: true,
+    linkText: '',
+  },
+  {
+    message: 'Christmas Day Service: 10:00am, see our Christmas Services.',
+    startDate: '2026-12-01',
+    endDate: '2026-12-25',
+    endTime: '10:30', 
+    link: '/seasonal/christmas-services/',
+    showLink: true,
+    linkText: 'Christmas Services', 
+  },
+  {
+    message: 'No Sunday Club on 20th December. ',
+    startDate: '2026-12-14',
+    endDate: '2026-12-20',
+    endTime: '10:30',     
+    showLink: false
+  },
+  {
+    message: 'No Sunday Club on 27th December.',
+    startDate: '2026-12-21',
+    endDate: '2026-12-27',
+    endTime: '10:30',     
+    showLink: false
+  }
 ]

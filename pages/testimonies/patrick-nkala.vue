@@ -6,7 +6,7 @@ useHead({
   meta: [
     {
       name: 'description',
-      content: 'From TikTok to Truth: Patrick Nkala’s Journey of Faith at Enon Baptist Church, Chatham.'
+      content: 'From TikTok to Trust: Patrick Nkala’s Journey of Faith at Enon Baptist Church, Chatham.'
     }
   ]
 })

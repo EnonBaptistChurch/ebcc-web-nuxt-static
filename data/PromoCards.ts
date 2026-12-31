@@ -83,7 +83,7 @@ export const cards: PromoCard[] = [
     image: '/images/christmas-pic-640.webp',
     title: 'Christmas Services',
     description: `Join us this Christmas as we celebrate the birth of Jesus Christ.`,
-    link: 'seasonal/christmas-services',
+    link: 'seasonal/christmas-services/',
     ariaLabel: 'Christmas Services Image',
     buttonText: 'Find Out More',
     show: ({ now }) => now !== null && isChristmas(now ?? new Date())
@@ -92,7 +92,7 @@ export const cards: PromoCard[] = [
     image: '/images/Easter-640.webp',
     title: 'Easter Services',
     description: `Join us for Easter as we celebrate the resurrection of Jesus Christ.`,
-    link: '/seasonal/easter',
+    link: '/seasonal/easter/',
     ariaLabel: 'Easter Services Image',
     buttonText: 'Find Out More',
     show: ({ now, goodFridays }) => isEaster(now ?? new Date(), goodFridays)
@@ -107,28 +107,37 @@ export const cards: PromoCard[] = [
     show: false
   },
   {
-    image: '/images/bible-320.webp',
-    title: 'Sermons',
-    description: 'Catch up on all our recent sermons by clicking the link below',
-    link: '/sermons',
-    ariaLabel: 'Sermons Image',
-    buttonText: 'Listen Now',
+    image: '/images/building/new-enon-480.webp',
+    title: 'About Us',
+    description: 'Find out more about who we are and what we believe.',
+    link: '/about',
+    ariaLabel: 'About Us',
+    buttonText: 'See More',
     show: true
   },
+  // {
+  //   image: '/images/bible-320.webp',
+  //   title: 'Sermons',
+  //   description: 'Catch up on all our recent sermons by clicking the link below',
+  //   link: '/sermons',
+  //   ariaLabel: 'Sermons Image',
+  //   buttonText: 'Listen Now',
+  //   show: true
+  // },
   {
-    image: '/images/sunday-club-640.webp',
+    image: '/images/events/SCP-2026-07-12/4-640.webp',
     title: 'What\'s On',
     description: 'Find out about our regular meetings and what we do.',
-    link: '/whats-on',
+    link: '/whats-on/',
     ariaLabel: 'What\'s On',
     buttonText: 'See What\'s On',
     show: true
   },
   {
-    image: '/images/GMT-MST-640.webp',
+    image: '/images/people/testimonyCard-640.webp',
     title: 'Testimonies',
     description: 'See the stories of how God has worked in the lives of our members',
-    link: '/testimonies',
+    link: '/testimonies/',
     ariaLabel: 'Testimonies',
     buttonText: 'See More',
     show: true

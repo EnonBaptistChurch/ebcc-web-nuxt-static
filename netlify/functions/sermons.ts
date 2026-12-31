@@ -43,7 +43,7 @@ export const handler: Handler = async () => {
     // Map over items to add parsedSnippet
     const itemsWithSnippet = rawFeed.items.map(item => ({
       ...item,
-      parsedSnippet: parseContentSnippet( item.content || ""),
+      parsedSnippet: parseContentSnippet( item.content || "", item.itunes.duration || "" ),
     }))
 
     // Sort by parsedSnippet.date (newest first)

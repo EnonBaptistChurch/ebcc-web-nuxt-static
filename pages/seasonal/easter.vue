@@ -72,6 +72,7 @@
 <script setup lang="ts">
 import { getEasterServices } from '../../data/EasterServices'
 import { type SeasonalService } from '../../types/SeasonalService'
+import { useHead } from 'nuxt/app'
 
 // How long after a service starts before it disappears from the page
 const HIDE_AFTER_START_MINUTES = 120
@@ -188,42 +189,20 @@ const countdownUnits = computed(() => {
   ]
 })
 
-// ---- Add to calendar (.ics download) ----
-// function addToCalendar(service: SeasonalService) {
-//   const pad = (n: number) => String(n).padStart(2, '0')
-//   const local = (d: Date) =>
-//     `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`
-
-//   const start = startOf(service)
-//   const end = new Date(start.getTime() + SERVICE_DURATION_MINUTES * MINUTE)
-//   const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
-
-//   const ics = [
-//     'BEGIN:VCALENDAR',
-//     'VERSION:2.0',
-//     'PRODID:-//Easter Services//EN',
-//     'BEGIN:VEVENT',
-//     `UID:${service.id}@easter-services`,
-//     `DTSTAMP:${stamp}`,
-//     `DTSTART:${local(start)}`,
-//     `DTEND:${local(end)}`,
-//     `SUMMARY:${service.title}`,
-//     'END:VEVENT',
-//     'END:VCALENDAR',
-//   ].join('\r\n')
-
-//   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
-//   const a = document.createElement('a')
-//   a.href = url
-//   a.download = `${service.id}.ics`
-//   a.click()
-//   URL.revokeObjectURL(url)
-// }
+useHead({
+  title: 'Easter Services - Enon Baptist Church',
+  meta: [
+    {
+      name: 'description',
+      content:
+        'Easter services at Enon Baptist Church, Chatham. Everyone is welcome to join us this Easter.'
+    },
+    { name: 'robots', content: () => (upcomingServices.value.length ? 'index, follow' : 'noindex, follow') }
+  ]
+})
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;500&display=swap');
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -276,7 +255,7 @@ const countdownUnits = computed(() => {
 }
 
 .eyebrow {
-  font-family: 'Cinzel', serif;
+  font-family: var(--serif);
   font-size: 0.7rem;
   letter-spacing: 0.35em;
   text-transform: uppercase;
@@ -565,7 +544,7 @@ h1 {
 }
 
 .no-services-text {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   font-size: 1.1rem;
   font-style: italic;
   color: #7a5c30;
@@ -576,7 +555,7 @@ h1 {
 }
 
 .footer-text {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   text-align: center;
   font-size: 0.95rem;
   font-style: italic;
