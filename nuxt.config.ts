@@ -4,7 +4,7 @@ import { getGoodFridays } from './composables/useBankHolidays'
 
 const goodFridays = await getGoodFridays();
 import christmasServices from './data/ChristmasServices';
-import easterServices from './data/EasterServices';
+import { getEasterServices } from './data/EasterServices';
 
 // A seasonal page only goes in the sitemap while it still has an upcoming service.
 // Same rule as the pages themselves: a service counts until 2 hours before it starts.
@@ -18,7 +18,7 @@ const hasUpcoming = (list: { date: string; time: string }[]) => {
     return new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm)) > cutoff;
   });
 };
-
+const easterServices = await getEasterServices(new Date().getFullYear(), goodFridays);
 const hiddenSeasonalPages = [
   ...(hasUpcoming(christmasServices) ? [] : ['/seasonal/christmas-services', '/seasonal/christmas-services/']),
   ...(hasUpcoming(easterServices) ? [] : ['/seasonal/easter', '/seasonal/easter/']),
