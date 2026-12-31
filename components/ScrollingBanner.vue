@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
 import {
   isExternalLink,
   isNoticeActive,
@@ -30,6 +29,9 @@ const props = withDefaults(
 /* ---- Which notices are live right now ----------------------------------- */
 const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
+
+/* Stays false during prerendering, so the banner is only rendered in the browser. */
+const mounted = ref(false)
 
 const route = useRoute()
 
@@ -87,7 +89,9 @@ function dismiss() {
   }
 }
 
-const visible = computed(() => activeNotices.value.length > 0 && !dismissed.value)
+const visible = computed(
+  () => mounted.value && activeNotices.value.length > 0 && !dismissed.value,
+)
 
 /* ---- Ticker sizing -------------------------------------------------------
    The track holds two identical groups; each group repeats the full list of
@@ -132,16 +136,6 @@ function isPrimary(group: number, copy: number): boolean {
   return group === 1 && copy === 1
 }
 
-onMounted(() => {
-  // Re-check every 30s so notices appear/disappear without a reload.
-  timer = setInterval(() => {
-    now.value = Date.now()
-  }, 30_000)
-
-  loadDismissed()
-  if (visible.value) nextTick(observe)
-})
-
 watch(storageKey, loadDismissed)
 
 watch(visible, (isVisible) => {
@@ -152,6 +146,19 @@ watch(visible, (isVisible) => {
     copies.value = 1
     groupWidth.value = 0
   }
+})
+
+onMounted(() => {
+  // The prerendered time is the build time, so refresh it in the browser.
+  now.value = Date.now()
+
+  // Re-check every 30s so notices appear/disappear without a reload.
+  timer = setInterval(() => {
+    now.value = Date.now()
+  }, 30_000)
+
+  loadDismissed()
+  mounted.value = true // the watch on `visible` starts the ticker
 })
 
 onBeforeUnmount(() => {
@@ -213,7 +220,7 @@ onBeforeUnmount(() => {
   --banner-fg: var(--nav-bar-bg-color);
 
   /* Space between notices: scales with screen width, never below 1.5rem
-     (phones) or above 6rem (large desktops). Adjust the numbers to taste. */
+     (phones) or above 20rem (large desktops). Adjust the numbers to taste. */
   --banner-gap: clamp(1.5rem, 10vw, 20rem);
 
   position: relative;

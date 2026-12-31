@@ -14,11 +14,11 @@
   </section>
 </template>
 
-<script setup>
-import PromoCard from '../components/widgets/PromoCard.vue'
-import { cards } from '../../data/PromoCards'
+<script setup lang="ts">
+import PromoCard from '../../components/widgets/PromoCard.vue'
+import { getVisibleCards } from '../../data/PromoCards'
 
-const shownCards = cards.filter(c => c.show)
+const shownCards = getVisibleCards({ now: null, goodFridays: [] })
 const total = shownCards.length
 
 

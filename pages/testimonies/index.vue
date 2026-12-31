@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
 
 export type TestimonySnippet = {
   name: string
@@ -64,10 +63,10 @@ useHead({
         <div class="text-col">
           <p class="person-name">{{ testimony.name }}</p>
           <p v-if="testimony.shortBio" class="short-bio">{{ testimony.shortBio }}</p>
-          <RouterLink :to="testimony.link" class="read-link">
+          <NuxtLink :to="testimony.link" class="read-link">
             Read {{ firstName(testimony.name) }}'s testimony
             <span class="read-link-arrow" aria-hidden="true">→</span>
-          </RouterLink>
+          </NuxtLink>
         </div>
       </div>
 
