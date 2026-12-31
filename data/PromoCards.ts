@@ -102,10 +102,10 @@ const cards: PromoCard[] = [
     image: '/images/building/enonOutside-480.webp',
     title: 'I\'m New',
     description: 'Find out more about who we are and what to expect when you visit us',
-    link: '/about/',
+    link: '/im-new/',
     ariaLabel: 'I\'m new',
     buttonText: 'Learn More',
-    show: false
+    show: true
   },
   {
     image: '/images/building/new-enon-480.webp',
