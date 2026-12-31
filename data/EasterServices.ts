@@ -28,7 +28,7 @@ const templates: ServiceTemplate[] = [
     icon: '☀',
     daysFromGoodFriday: 2,
     time: '11:15',
-    // extraDetail: '<p>Sunday club children will present something during the service.</p><p>Sunday club children who are participating will need to be at the church by 11am to help teachers prepare. All children are welcome to attend the service, even if they are not participating.</p>',
+    extraDetail: '<p>Sunday club children will present something during the service.</p><p>Sunday club children who are participating will need to be at the church by 11am to help teachers prepare. All children are welcome to attend the service, even if they are not participating.</p>',
   },
   {
     key: 'easter-evening',

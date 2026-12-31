@@ -35,9 +35,10 @@ function lastSundayOfOctober(year: number) {
 }
 
 function sundayAfterChristmas(year: number) {
-  const christmas = new Date(year, 11, 25); // Dec = 11
+  const christmas = new Date(year, 11, 25); 
   const daysUntilSunday = (7 - christmas.getDay()) % 7;
   christmas.setDate(christmas.getDate() + daysUntilSunday);
+  console.log("sundayAfterChristmas", year, christmas);
   return christmas;
 }
 
@@ -48,12 +49,13 @@ export interface ShowContext {
 
 function isChristmas(now: Date) {
   const year = now.getFullYear();
+  console.log("isChristmas", year, now);
   return now > lastSundayOfOctober(year) && now < sundayAfterChristmas(year);
 }
 
 function isEaster(now: Date, goodFridays: string[]) {
-  const year = now.getFullYear();
   
+  const year = now.getFullYear();
   // Prefer gov.uk's Good Friday, otherwise calculate (Easter Sunday - 2)
   const goodFriday =
     goodFridays.map(parseDate).find(d => d.getFullYear() === year+1) ??
@@ -63,8 +65,7 @@ function isEaster(now: Date, goodFridays: string[]) {
   const end = addDays(goodFriday, DAYS_AFTER_GOOD_FRIDAY);
   const isAfterStart = now >= start;
   const isBeforeEnd = now < end;
-  console.log("Hello");
-  console.log(isAfterStart, isBeforeEnd);
+  
   return isAfterStart && isBeforeEnd;
 }
 
@@ -78,7 +79,7 @@ export interface PromoCard {
   show: boolean | ((ctx: ShowContext) => boolean);
 }
 
-export const cards: PromoCard[] = [
+const cards: PromoCard[] = [
   {
     image: '/images/christmas-pic-640.webp',
     title: 'Christmas Services',
