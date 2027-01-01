@@ -152,7 +152,7 @@ const main = async () => {
     await mkdir(dirname(OUT_FILE), { recursive: true });
     await writeFile(
       OUT_FILE,
-      JSON.stringify({ generatedAt: new Date().toISOString(), events: events.filter(ev => !ev.title.includes("Lord's Supper") && ev.title.includes("Men's Meeting")) }, null, 2) + '\n'
+      JSON.stringify({ generatedAt: new Date().toISOString(), events: events.filter(ev => !ev.title.includes("Lord's Supper") && !ev.title.includes("Men's Meeting")) }, null, 2) + '\n'
     );
     console.log(`[calendar] saved ${events.length} upcoming events to data/calendar-events.json and wrote .ics feeds to public/calendar/`);
   } catch (err) {
