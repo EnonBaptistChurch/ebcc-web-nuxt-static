@@ -121,10 +121,13 @@ const linkLabel = (b: BarItem) =>
             />
             <span class="next-when">
               <span v-if="b.cancelled && b.names.length === 1" class="next-cancelled next-cancelled--inline">Cancelled</span>
+              <span v-if="b.cancelled" class="next-cancelled next-cancelled--tag">Cancelled</span>
               <span class="next-date">{{ formatDay(b.date, now.date) }}<template v-if="!b.cancelled || b.names.length > 1"> · {{ formatTime(b.time) }}</template></span>
             </span>
             <span v-if="b.names.length === 1" class="next-title">
-              <span class="next-name">{{ b.names[0]?.title }}</span>
+              <span class="next-name">{{ b.names[0]?.title }}</span>&nbsp;
+              <span v-if="b.cancelled" class="next-cancelled next-cancelled--tag">Cancelled</span>
+              <br v-if="b.audience && !b.cancelled" class="next-audience" />
               <span v-if="b.audience && !b.cancelled" class="next-audience">{{ keepRange(b.audience) }}</span>
             </span>
 
@@ -273,21 +276,21 @@ const linkLabel = (b: BarItem) =>
 }
 
 .next-when {
-  font-size: clamp(0.62rem, 0.3rem + var(--cq) * 1.2, 0.8rem);
+  font-size: clamp(0.55rem, 0.3rem + var(--cq) * 1.2, 0.8rem);
   line-height: 1.25;
   opacity: 0.85;
 }
 
 .next-title,
 .next-cell {
-  font-size: clamp(0.65rem, 0.4rem + var(--cq) * 1.4, 0.7rem);
-  font-weight: 700;
+  font-size: clamp(0.55rem, 0.4rem + var(--cq) * 1.4, 0.8rem);
+  font-weight: 600;
   line-height: 1.2;
 }
 
 /* Nested inside .next-title, so reset the weight it would otherwise inherit */
 .next-audience {
-  font-size: clamp(0.62rem, 0.28rem + var(--cq) * 1.1, 0.76rem);
+  font-size: clamp(0.55rem, 0.28rem + var(--cq) * 1.1, 0.76rem);
   font-weight: 400;
   line-height: 1.25;
   opacity: 0.85;
@@ -514,6 +517,10 @@ a.next-cell:focus-visible .next-name {
     flex-basis: 100%; /* under the name */
     margin-top: 0.1rem;
   }
+  .next-cell .next-audience {
+    display: block;
+  }
+  
 }
 
 /*
@@ -574,6 +581,13 @@ a.next-cell:focus-visible .next-name {
     text-decoration-color: #111111;
     font-weight: 200;
   }
+
+  .next-title,
+.next-cell {
+  font-size: clamp(0.55rem, 0.4rem + var(--cq) * 1.4, 0.65rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
 }
 
 /* "See more" tile: same look as a segment, neutral tint, fixed width */
@@ -651,6 +665,9 @@ a.next-cell:focus-visible .next-name {
   .next-more-sub {
     display: none;
   }
+
+  
+
 }
 </style>
 
