@@ -280,7 +280,7 @@ const linkLabel = (b: BarItem) =>
 
 .next-title,
 .next-cell {
-  font-size: clamp(0.65rem, 0.4rem + var(--cq) * 1.4, 0.9rem);
+  font-size: clamp(0.65rem, 0.4rem + var(--cq) * 1.4, 0.7rem);
   font-weight: 700;
   line-height: 1.2;
 }
@@ -521,7 +521,7 @@ a.next-cell:focus-visible .next-name {
   "Cancelled" + the day no longer fit on one line, so the pill moves underneath
   the title instead. This makes cancelled segments one line taller on mobile.
 */
-@container bar (max-width: 32rem) {
+@container bar (max-width: 20rem) {
   .next-cancelled--inline {
     display: none;
   }
